@@ -1,18 +1,16 @@
+/* importance : on la choisit sur la carte du cours, l'étoile apparaît dans Mes cours, la puce « ★ Importants » filtre */
 const {chromium}=require('/opt/node22/lib/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
-const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
-await p.addInitScript(()=>{try{localStorage.setItem('dictavox.hq','1');}catch(e){}});
-await p.goto('http://localhost:8131/index.html?whisper=tiny');await p.waitForTimeout(800);
-await p.click('#tab-cours');await p.waitForTimeout(300);
-await p.setInputFiles('#imp-in',process.argv[2]);
-await p.waitForTimeout(1500);
-console.log('carte',await p.$eval('.course',e=>e.innerText.replace(/\n+/g,' | ').slice(0,300)));
-console.log('copier audio proposé ?',!!(await p.$('text=Copier l’audio')));
-await p.click('.player .btn');console.log('vitesse',await p.$eval('.player .btn',e=>e.textContent),await p.$eval('.player audio',e=>e.playbackRate));
-const [dl]=await Promise.all([p.waitForEvent('download'),p.click('text=Télécharger l’audio')]);console.log('téléchargé',dl.suggestedFilename());
-await p.screenshot({path:'imp-1.png'});
-for(let i=0;i<60;i++){await p.waitForTimeout(3000);const t=await p.$eval('.course',e=>e.innerText);if(/précis ✓/.test(t)||/impossible/.test(t))break;}
-await p.waitForTimeout(800);
-console.log('après',await p.$eval('.course',e=>e.innerText.replace(/\n+/g,' | ').slice(0,600)));
-await p.screenshot({path:'imp-2.png'});
+(async()=>{const b=await chromium.launch();const errs=[];
+for(const [w,h] of [[390,844],[1280,800]]){const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.dismiss());
+await p.goto('http://localhost:8131/index.html');await p.waitForTimeout(500);
+for(const t of ['Balzac','Zola'])await p.evaluate(async t=>{await new Promise(ok=>{const r=indexedDB.open('memovox',2);r.onsuccess=()=>{const tx=r.result.transaction('cours','readwrite');tx.objectStore('cours').put({id:t,title:t,subject:'Français',date:Date.now(),duration:6e5,mime:'audio/webm',blob:new Blob([new Uint8Array(100)]),transcript:'texte',docs:[]});tx.oncomplete=ok;};});},t);
+await p.reload();await p.waitForTimeout(400);await p.click('#tab-cours');await p.waitForTimeout(400);
+const c=p.locator('.course',{hasText:'Zola'});if(!(await c.getAttribute('class')).includes('open'))await c.locator('.c-row').click();
+await c.locator('.btn:has-text("Modifier")').click();await p.waitForTimeout(300);
+await p.click('#f-imp [data-v="2"]');await p.screenshot({path:process.env.OUT+'/imp-fin-'+w+'.png'});
+await p.click('#fin .btn.primary');await p.waitForTimeout(400);
+console.log(w,'titres',await p.$$eval('.course h2',x=>x.map(e=>e.textContent)),'puces',await p.$$eval('.chip-btn',x=>x.map(e=>e.textContent)));
+await p.click('.chip-btn:has-text("Importants")');await p.waitForTimeout(300);console.log(w,'filtre',await p.$$eval('.course h2',x=>x.map(e=>e.textContent)));
+await p.screenshot({path:process.env.OUT+'/imp-list-'+w+'.png'});
+console.log(w,'débordement',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth));}
 console.log('erreurs',errs);await b.close();})();

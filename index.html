@@ -204,7 +204,20 @@ body.is-rec .studio .recbadge{display:flex}
 @keyframes wob{0%{scale:1}30%{scale:1.045 .965}60%{scale:.985 1.015}100%{scale:1}}
 /* Mes cours : rangés par matière, repérables d'un coup d'œil */
 .lib-bar{display:grid;gap:10px;margin-bottom:6px}
-.lib-imp{display:flex;justify-content:flex-end;margin:0 0 10px}
+.lib-imp{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#sync-btn.on::before{content:"";width:8px;height:8px;border-radius:50%;background:#34C759;margin-right:8px;display:inline-block}
+.imp-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.imp-pick button{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:12px;min-height:44px;padding:6px 4px;cursor:pointer}
+.imp-pick button[aria-pressed=true]{background:#FF453A;border-color:#FF453A;color:#fff}
+.imp-pick button:focus-visible{outline:2px solid #FF453A;outline-offset:2px}
+.imp-star{color:#FFD60A;margin-right:6px;font-size:.9em}
+.sy-st{margin:0;font-size:14px;color:var(--soft);line-height:1.5}
+#sy-pair{display:grid;gap:10px}.sy-w{justify-content:center;width:100%}
+.sy-code{text-align:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
+.sy-code b{font-size:38px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.sy-or{margin:0;text-align:center;font-size:13px;color:var(--soft)}
+.sy-who{margin:0 0 8px}.sy-foot{margin:4px 0 0;font-size:12.5px;color:var(--soft);line-height:1.45}
+#sync .dlg>.btn{justify-content:center}
 .course .player{display:flex;align-items:center;gap:8px}.course .player audio{flex:1;min-width:0}
 .lib-bar[hidden]{display:none}
 .lib-bar input{font:inherit;font-size:15px;font-weight:600;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--edge);border-radius:14px;padding:11px 14px;width:100%}
@@ -471,7 +484,7 @@ body.recmode .halo i{display:none}
   </main>
 
   <main id="v-cours" role="tabpanel" aria-labelledby="tab-cours" hidden>
-    <div class="lib-imp"><button class="btn" id="imp-btn" type="button">Importer un audio</button><input id="imp-in" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.webm" multiple hidden></div>
+    <div class="lib-imp"><button class="btn" id="sync-btn" type="button">Synchroniser</button><button class="btn" id="imp-btn" type="button">Importer un audio</button><input id="imp-in" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.webm" multiple hidden></div>
     <div class="lib-bar" id="lib-bar"><input id="lib-q" type="search" placeholder="Chercher un cours, une matière, un mot…" aria-label="Chercher un cours" autocomplete="off"><div class="lib-chips" id="lib-chips" role="group" aria-label="Filtrer par matière"></div></div>
     <div class="list" id="list"></div>
   </main>
@@ -518,6 +531,26 @@ body.recmode .halo i{display:none}
   <button class="icon-btn glass" id="mini-p" type="button" aria-label="Pause ou reprise"></button>
   <button class="icon-btn glass" id="mini-s" type="button" aria-label="Arrêter et garder"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div>
 
+<dialog id="sync" class="glass" aria-labelledby="sy-title">
+  <form method="dialog" class="dlg">
+    <h2 id="sy-title">Mes cours sur tous mes appareils</h2>
+    <p class="sy-st" id="sy-st" role="status"></p>
+    <div id="sy-pair">
+      <button class="btn primary sy-w" id="sy-show" type="button">Afficher un code</button>
+      <div class="sy-code" id="sy-code" hidden><b id="sy-num"></b></div>
+      <p class="sy-or">ou</p>
+      <label class="fld"><span>Code affiché sur l’autre appareil</span><input id="sy-in" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="123 456"></label>
+      <button class="btn sy-w" id="sy-go" type="button">Relier</button>
+    </div>
+    <div id="sy-paired" hidden>
+      <p class="sy-who">Relié à : <b id="sy-who"></b></p>
+      <div class="fin-btns"><button class="btn" id="sy-off" type="button">Délier</button><button class="btn primary" id="sy-now" type="button">Synchroniser maintenant</button></div>
+    </div>
+    <p class="sy-foot">Les deux appareils doivent avoir Mémoclass ouvert en même temps. Les cours passent directement de l’un à l’autre, connexion chiffrée ; un service gratuit (PeerJS) sert seulement à les mettre en contact, rien n’y est stocké. Un cours supprimé l’est aussi sur l’autre appareil.</p>
+    <button class="btn" value="close">Fermer</button>
+  </form>
+</dialog>
+
 <dialog id="fin" aria-labelledby="f-title">
   <form method="dialog" class="dlg">
     <h2 id="f-title">Ton cours est prêt</h2>
@@ -526,6 +559,7 @@ body.recmode .halo i{display:none}
     <label class="fld"><span>Titre</span><input id="f-titre" type="text" maxlength="120" autocomplete="off"></label>
     <label class="fld"><span>Matière</span><input id="f-mat" type="text" maxlength="60" list="f-mats" autocomplete="off" placeholder="Ex : Histoire, Maths, Anglais…"></label>
     <datalist id="f-mats"></datalist>
+    <div class="fld"><span id="f-imp-l">Importance</span><div class="imp-pick" id="f-imp" role="group" aria-labelledby="f-imp-l"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">★ Important</button><button type="button" data-v="2">★★ Très important</button></div></div>
     <label class="fld"><span>Notes <em>(facultatif)</em></span><textarea id="f-notes" rows="3" placeholder="Chapitre, devoirs, date du contrôle…"></textarea></label>
     <button class="btn" id="f-copy" type="button">Copier la transcription</button>
     <details id="f-tr"><summary>Aperçu de la transcription</summary><div class="txt" id="f-txt"></div></details>
@@ -1033,7 +1067,7 @@ function openFin(c,isNew,warp){
   finCur=c;finNew=isNew;finDlg.classList.toggle('warp',!!warp);
   if(warp)setTimeout(function(){var b=document.body;b.classList.remove('thud');void b.offsetWidth;b.classList.add('thud');if(finDlg.classList.contains('warp'))finDlg.classList.add('shake');setTimeout(function(){b.classList.remove('thud');},1250);if(navigator.vibrate)try{navigator.vibrate([70,40,40,40,20]);}catch(e){}},1250);   /* moment où la carte touche la page */
   $('f-title').textContent=isNew?'Ton cours est prêt':'Modifier le cours';
-  $('f-titre').value=c.title;$('f-mat').value=c.subject||'';$('f-notes').value=c.notes||'';
+  $('f-titre').value=c.title;$('f-mat').value=c.subject||'';$('f-notes').value=c.notes||'';impSet(c.imp||0);
   finAuto=null;$('f-auto').hidden=true;finFill(c);
   allCours().then(function(all){var dl=$('f-mats'),seen={};dl.innerHTML='';all.forEach(function(x){if(x.subject&&!seen[x.subject]){seen[x.subject]=1;var o=document.createElement('option');o.value=x.subject;dl.appendChild(o);}});}).catch(function(){});
   finDlg.returnValue='';if(!finDlg.open)finDlg.showModal();
@@ -1048,6 +1082,8 @@ function finFill(c){   /* (re)remplit la carte avec le meilleur texte disponible
   if(an.subject&&(!finAuto||ma.value===finAuto.subject))ma.value=an.subject;
   finAuto={title:ti.value,subject:ma.value};$('f-auto').hidden=false;
 }
+function impSet(v){[].forEach.call($('f-imp').children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===v));});}
+$('f-imp').addEventListener('click',function(e){var b=e.target.closest('button');if(b)impSet(+b.dataset.v);});
 function finRefresh(c){if(finCur===c&&finDlg.open)finFill(c);}
 finDlg.addEventListener('animationend',function(e){if(e.animationName==='warpglow'){finDlg.classList.add('landed');finDlg.classList.remove('warp','shake');}});
 finDlg.addEventListener('close',function(){finDlg.classList.remove('landed','shake');});
@@ -1055,7 +1091,7 @@ $('f-copy').addEventListener('click',function(){if(finCur&&finCur.transcript)cop
 ['f-titre','f-mat'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();finDlg.close('ok');}});});
 finDlg.addEventListener('close',function(){
   var c=finCur;if(!c)return;finCur=null;var ok=finDlg.returnValue==='ok';
-  if(ok){c.title=$('f-titre').value.trim()||c.title;c.subject=$('f-mat').value.trim();c.notes=$('f-notes').value.trim();}
+  if(ok){c.title=$('f-titre').value.trim()||c.title;c.subject=$('f-mat').value.trim();c.notes=$('f-notes').value.trim();var ib=$('f-imp').querySelector('[aria-pressed="true"]');c.imp=ib?+ib.dataset.v:0;c.mod=Date.now();}
   (ok?tx('readwrite',function(st){return st.put(c);}):Promise.resolve()).then(function(){
     if(finNew&&!c.imported)saveToFiles(c.blob,(c.subject?c.subject+' - ':'')+c.title);
     if(ok)toast(finNew&&S.files?'Cours enregistré ✓ Copie dans tes Téléchargements':'Cours enregistré ✓');renderList();
@@ -1290,7 +1326,7 @@ function courseBody(c){
   var ed=el('button','btn','Modifier');ed.type='button';ed.onclick=function(){openFin(c,false);};act.appendChild(ed);
   var del=el('button','btn danger','Supprimer');del.type='button';
   del.onclick=function(){if(!del.dataset.sure){del.dataset.sure='1';del.textContent='Confirmer la suppression';setTimeout(function(){if(del.isConnected){delete del.dataset.sure;del.textContent='Supprimer';}},3000);return;}
-    tx('readwrite',function(st){return st.delete(c.id);}).then(function(){toast('Cours supprimé');renderList();});};
+    tomb(c.id);tx('readwrite',function(st){return st.delete(c.id);}).then(function(){toast('Cours supprimé');renderList();});};
   act.appendChild(del);box.appendChild(act);box.appendChild(hqNote);
   if(c.transcript){var dt=el('details'),sm=el('summary',null,'Voir la transcription');dt.appendChild(sm);dt.appendChild(el('div','txt',c.transcript));box.appendChild(dt);}
   if(c.docs&&c.docs.length){var dd=el('details'),s2=el('summary',null,'Documents du cours ('+c.docs.length+')');dd.appendChild(s2);var fl=el('div','files');fl.style.justifyContent='flex-start';
@@ -1307,23 +1343,24 @@ function renderList(){
     if(!all.length){list.innerHTML='<div class="card empty glass"><b>Aucun cours enregistré</b>Tes cours apparaîtront ici. Va dans le Studio pour lancer ton premier enregistrement.</div>';return;}
     var NONE='Sans matière',cnt={};all.forEach(function(c){var k=c.subject||NONE;cnt[k]=(cnt[k]||0)+1;});
     var subs=Object.keys(cnt).sort(function(a,b){return a===NONE?1:b===NONE?-1:cnt[b]-cnt[a]||a.localeCompare(b);});
-    if(libSub&&!cnt[libSub])libSub='';
+    if(libSub&&libSub!=='★'&&!cnt[libSub])libSub='';
     function chip(label,val,n){var b=el('button','chip-btn',label+(n!=null?' · '+n:''));b.type='button';b.setAttribute('aria-pressed',String(libSub===val));b.onclick=function(){libSub=val;renderList();};chips.appendChild(b);}
     chip('Tout',' ',all.length);if(libSub==='')libSub=' ';
+    var nImp=all.filter(function(c){return c.imp;}).length;if(nImp)chip('★ Importants','★',nImp);
     subs.forEach(function(k){chip(k,k,cnt[k]);});
     chips.firstChild.setAttribute('aria-pressed',String(libSub===' '));
     var q=norm2(libQ).trim(),shown=all.filter(function(c){
-      if(libSub!==' '&&(c.subject||NONE)!==libSub)return false;
+      if(libSub==='★'){if(!c.imp)return false;}else if(libSub!==' '&&(c.subject||NONE)!==libSub)return false;
       return !q||norm2(c.title+' '+(c.subject||'')+' '+(c.notes||'')+' '+(c.transcript||'')).indexOf(q)>=0;});
     if(!shown.length){list.innerHTML='<div class="card empty glass"><b>Aucun résultat</b>Essaie un autre mot, ou choisis « Tout ».</div>';return;}
     if(openId===null)openId=shown[0].id;
     var groups={},order=[];shown.forEach(function(c){var k=c.subject||NONE;if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(c);});
     order.forEach(function(k){
-      if(libSub===' '){var h=el('h3','grp');h.appendChild(el('span',null,k));h.appendChild(el('span',null,groups[k].length+(groups[k].length>1?' cours':' cours')));list.appendChild(h);}
+      if(libSub===' '||libSub==='★'){var h=el('h3','grp');h.appendChild(el('span',null,k));h.appendChild(el('span',null,groups[k].length+(groups[k].length>1?' cours':' cours')));list.appendChild(h);}
       groups[k].forEach(function(c){
         var card=el('article','card course glass'+(c.id===openId?' open':'')+(c.id===justAdded?' fresh':'')),row=el('button','c-row'),left=el('div','c-left');
         row.type='button';row.setAttribute('aria-expanded',String(c.id===openId));
-        left.appendChild(el('h2',null,c.title));
+        var h2=el('h2',null,c.title);if(c.imp){var st=el('span','imp-star',c.imp>1?'★★':'★');st.title=c.imp>1?'Très important':'Important';h2.insertBefore(st,h2.firstChild);}left.appendChild(h2);
         left.appendChild(el('div','meta',whenTxt(c.date)+' · '+dur(c.duration)+' · '+(c.blob.size/1048576).toFixed(1)+' Mo'+(c.hq?' · précis ✓':'')));
         row.appendChild(left);row.appendChild(el('span','chev','⌄'));card.appendChild(row);
         var body=null,wrap=el('div','c-wrap');card.appendChild(wrap);
@@ -1800,6 +1837,166 @@ window.mvCelebrate=function(info,done,status){
     if(navigator.vibrate)try{navigator.vibrate([18,40,28,60,90]);}catch(e){}
   };
 })();
+/* ---------- Synchroniser deux appareils (Chromebook ↔ PC) ----------
+   Les cours passent directement d'un navigateur à l'autre (WebRTC, chiffré). PeerJS (MIT) ne sert qu'à mettre
+   les deux appareils en contact (serveur public 0.peerjs.com) : aucun cours n'y est stocké.
+   Une fois reliés par un code à 6 chiffres, les deux appareils se retrouvent tout seuls dès qu'ils sont ouverts en même temps. */
+var SY={peer:null,tmp:null,conn:null,lib:null,busy:false,rx:null,sent:0,got:0,todo:0};
+function syGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function sySet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function syMe(){var m=syGet('memoclass.appareil',null);if(!m){var a=new Uint8Array(8);crypto.getRandomValues(a);m='memoclass-'+[].map.call(a,function(x){return(x+256).toString(16).slice(1);}).join('');sySet('memoclass.appareil',m);}return m;}
+function syName(){var u=navigator.userAgent;return /CrOS/.test(u)?'Chromebook':/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac OS X/.test(u)?(navigator.maxTouchPoints>1?'iPad':'Mac'):/Windows/.test(u)?'PC Windows':/Linux/.test(u)?'PC Linux':'Appareil';}
+function tomb(id){var t=syGet('memoclass.supprimes',[]);if(t.indexOf(id)<0){t.push(id);sySet('memoclass.supprimes',t.slice(-500));}}
+function syLib(){
+  if(window.Peer)return Promise.resolve();
+  if(!SY.lib)SY.lib=new Promise(function(ok,ko){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=function(){SY.lib=null;ko(new Error('pas de connexion'));};document.head.appendChild(s);});
+  return SY.lib;
+}
+function syStatus(t,on){var e=$('sy-st');if(e)e.textContent=t;var b=$('sync-btn');if(b)b.classList.toggle('on',!!on);}
+function syPaint(){
+  var p=syGet('memoclass.relie',null);
+  $('sy-paired').hidden=!p;$('sy-pair').hidden=!!p;
+  if(p)$('sy-who').textContent=p.name||'autre appareil';
+  if(SY.conn&&SY.conn.open)syStatus(SY.busy?$('sy-st').textContent:'Connecté à '+((p&&p.name)||'l’autre appareil')+' ✓ Tes cours sont les mêmes des deux côtés.',true);
+  else if(p)syStatus('Pas connecté : ouvre Mémoclass sur ton '+(p.name||'autre appareil')+', ils se retrouvent tout seuls.');
+  else syStatus('Relie tes deux appareils une seule fois avec un code. Ensuite, dès qu’ils sont ouverts en même temps, tes cours sont recopiés de l’un à l’autre.');
+}
+function syStart(){   /* écoute sous son identifiant permanent */
+  if(SY.peer&&!SY.peer.destroyed)return Promise.resolve(SY.peer);
+  return syLib().then(function(){return new Promise(function(ok,ko){
+    var p=new Peer(syMe(),{debug:0});SY.peer=p;
+    p.on('open',function(){ok(p);});
+    p.on('connection',syBind);
+    p.on('disconnected',function(){setTimeout(function(){if(!p.destroyed)try{p.reconnect();}catch(e){}},3000);});
+    p.on('error',function(e){
+      if(e.type==='peer-unavailable'){syPaint();return;}
+      if(e.type==='unavailable-id'){p.destroy();SY.peer=null;}   /* déjà ouvert dans un autre onglet */
+      ko(e);syStatus('Connexion impossible pour l’instant ('+(e.type||'réseau')+').');
+    });
+  });});
+}
+function syCall(id){
+  return syStart().then(function(p){if(SY.conn&&SY.conn.open)return;syBind(p.connect(id,{reliable:true,serialization:'raw'}));});
+}
+function syAuto(){var pr=syGet('memoclass.relie',null);if(pr&&!(SY.conn&&SY.conn.open))syCall(pr.id).catch(function(){});}
+function syBind(c){
+  if(SY.conn&&SY.conn.open&&SY.conn!==c){c.close();return;}
+  SY.conn=c;
+  c.on('open',function(){
+    var dc=c.dataChannel;if(dc){dc.binaryType='arraybuffer';dc.bufferedAmountLowThreshold=262144;}
+    syStatus('Connecté, comparaison des cours…',true);syHello();
+  });
+  c.on('data',syOnData);
+  c.on('close',function(){if(SY.conn===c)SY.conn=null;SY.busy=false;SY.rx=null;syPaint();});
+  c.on('error',function(){syPaint();});
+}
+function sySend(o){SY.conn.send(typeof o==='string'||o instanceof ArrayBuffer?o:JSON.stringify(o));}
+function syHello(){
+  allCours().then(function(all){
+    sySend({t:'hi',id:syMe(),name:syName(),del:syGet('memoclass.supprimes',[]),
+      list:all.filter(function(c){return !c.livePending;}).map(function(c){return {id:c.id,hq:!!c.hq,mod:c.mod||0,title:c.title,subject:c.subject||'',notes:c.notes||'',imp:c.imp||0};})});
+  });
+}
+function syOnData(d){
+  if(d instanceof ArrayBuffer||ArrayBuffer.isView(d)){if(SY.rx){SY.rx.parts.push(d);SY.rx.n+=d.byteLength;syProg();}return;}
+  var m;try{m=JSON.parse(d);}catch(e){return;}
+  if(m.t==='hi')syHi(m);
+  else if(m.t==='want')syPush(m.ids);
+  else if(m.t==='c'){SY.rx={meta:m.meta,sizes:m.sizes,parts:[],n:0,tot:m.sizes.reduce(function(a,b){return a+b;},0)};}
+  else if(m.t==='end')syStore();
+}
+function syHi(m){
+  var pr=syGet('memoclass.relie',null);
+  if(!pr||pr.id!==m.id){sySet('memoclass.relie',{id:m.id,name:m.name});if(SY.tmp){var t=SY.tmp;SY.tmp=null;setTimeout(function(){t.destroy();},4000);}toast('Appareils reliés ✓');}
+  var tb=syGet('memoclass.supprimes',[]),dels=(m.del||[]).filter(function(id){return tb.indexOf(id)<0;});
+  allCours().then(function(all){
+    var mine={};all.forEach(function(c){mine[c.id]=c;});
+    var gone=dels.filter(function(id){return mine[id];});dels.forEach(tomb);
+    var meta=m.list.filter(function(x){var c=mine[x.id];return c&&x.mod>(c.mod||0);});
+    var want=m.list.filter(function(x){var c=mine[x.id];return tb.indexOf(x.id)<0&&dels.indexOf(x.id)<0&&(!c||(x.hq&&!c.hq));}).map(function(x){return x.id;});
+    return tx('readwrite',function(st){
+      gone.forEach(function(id){st.delete(id);});
+      meta.forEach(function(x){var c=mine[x.id];c.title=x.title;c.subject=x.subject;c.notes=x.notes;c.imp=x.imp||0;c.mod=x.mod;st.put(c);});
+    }).then(function(){
+      if(gone.length||meta.length)renderList();
+      SY.todo=want.length;SY.got=0;
+      sySend({t:'want',ids:want});
+      if(!want.length)syPaint();else{SY.busy=true;syProg();}
+    });
+  });
+}
+function syWait(){var dc=SY.conn&&SY.conn.dataChannel;if(!dc||dc.bufferedAmount<1048576)return Promise.resolve();return new Promise(function(ok){var f=function(){dc.removeEventListener('bufferedamountlow',f);ok();};dc.addEventListener('bufferedamountlow',f);setTimeout(f,4000);});}
+function syPush(ids){
+  if(!ids||!ids.length)return;
+  var i=0;
+  (function next(){
+    if(i>=ids.length||!(SY.conn&&SY.conn.open))return;
+    tx('readonly',function(st){return st.get(ids[i++]);}).then(function(c){
+      if(!c)return next();
+      var bl=[c.blob].concat((c.docs||[]).map(function(f){return f.blob;})),meta={};
+      for(var k in c)if(k!=='blob'&&k!=='docs'&&k!=='livePending')meta[k]=c[k];
+      meta.docs=(c.docs||[]).map(function(f){return {name:f.name,type:f.blob.type};});meta.btype=c.blob.type;
+      sySend({t:'c',meta:meta,sizes:bl.map(function(b){return b.size;})});
+      var j=0;
+      (function blob(){
+        if(j>=bl.length){sySend({t:'end'});return next();}
+        bl[j++].arrayBuffer().then(function(ab){
+          var o=0,CH=65536;
+          (function chunk(){
+            if(!(SY.conn&&SY.conn.open))return;
+            syWait().then(function(){
+              for(var n=0;n<16&&o<ab.byteLength;n++,o+=CH)sySend(ab.slice(o,o+CH));
+              if(o<ab.byteLength)chunk();else blob();
+            });
+          })();
+        });
+      })();
+    });
+  })();
+}
+function syProg(){
+  var r=SY.rx,pc=r&&r.tot?Math.round(r.n/r.tot*100):0;
+  syStatus('Réception : cours '+Math.min(SY.got+1,SY.todo)+' sur '+SY.todo+(r?' · '+pc+' %':'')+'… Garde les deux appareils ouverts.',true);
+}
+function syStore(){
+  var r=SY.rx;SY.rx=null;if(!r)return;
+  var all=new Uint8Array(r.n),o=0;r.parts.forEach(function(p){var u=p instanceof ArrayBuffer?new Uint8Array(p):new Uint8Array(p.buffer,p.byteOffset,p.byteLength);all.set(u,o);o+=u.byteLength;});
+  var blobs=[],s=0;r.sizes.forEach(function(n){blobs.push(all.slice(s,s+n));s+=n;});
+  var m=r.meta,c={};for(var k in m)if(k!=='docs'&&k!=='btype')c[k]=m[k];
+  c.blob=new Blob([blobs[0]],{type:m.btype||m.mime||''});
+  c.docs=(m.docs||[]).map(function(f,i){return {name:f.name,blob:new Blob([blobs[i+1]],{type:f.type||''})};});
+  tx('readwrite',function(st){return st.put(c);}).then(function(){
+    SY.got++;renderList();
+    if(SY.got>=SY.todo){SY.busy=false;toast(SY.todo+' cours reçu'+(SY.todo>1?'s':'')+' ✓');syPaint();}else syProg();
+  });
+}
+/* fenêtre */
+$('sync-btn').addEventListener('click',function(){syPaint();$('sy-code').hidden=true;$('sy-in').value='';$('sync').showModal();syAuto();});
+$('sy-show').addEventListener('click',function(){
+  var code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+  syStatus('Préparation du code…');
+  syStart().then(function(){return syLib();}).then(function(){
+    if(SY.tmp)SY.tmp.destroy();
+    var t=new Peer('memoclass-code-'+code,{debug:0});SY.tmp=t;
+    t.on('open',function(){$('sy-num').textContent=code.slice(0,3)+' '+code.slice(3);$('sy-code').hidden=false;syStatus('Sur l’autre appareil : Mes cours › Synchroniser, puis tape ce code.');});
+    t.on('connection',syBind);
+    t.on('error',function(e){syStatus(e.type==='unavailable-id'?'Code déjà pris, touche encore « Afficher un code ».':'Connexion impossible pour l’instant ('+(e.type||'réseau')+').');});
+    setTimeout(function(){if(SY.tmp===t){t.destroy();SY.tmp=null;$('sy-code').hidden=true;syPaint();}},600000);
+  }).catch(function(){syStatus('Il faut être connecté à Internet pour relier les appareils.');});
+});
+$('sy-go').addEventListener('click',function(){
+  var v=$('sy-in').value.replace(/\D/g,'');if(v.length!==6){syStatus('Le code a 6 chiffres.');return;}
+  syStatus('Connexion à l’autre appareil…');
+  syStart().then(function(p){
+    var c=p.connect('memoclass-code-'+v,{reliable:true,serialization:'raw'});syBind(c);
+    setTimeout(function(){if(!c.open)syStatus('Pas de réponse : vérifie le code, et que l’autre appareil affiche bien la fenêtre.');},12000);
+  }).catch(function(){syStatus('Il faut être connecté à Internet pour relier les appareils.');});
+});
+$('sy-in').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('sy-go').click();}});
+$('sy-now').addEventListener('click',function(){if(SY.conn&&SY.conn.open)syHello();else{syStatus('Recherche de l’autre appareil…');syAuto();}});
+$('sy-off').addEventListener('click',function(){sySet('memoclass.relie',null);if(SY.conn)SY.conn.close();SY.conn=null;syPaint();toast('Appareils déliés');});
+if(syGet('memoclass.relie',null))setTimeout(syAuto,2500);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syAuto();});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 })();
 </script>
