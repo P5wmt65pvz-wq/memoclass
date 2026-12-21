@@ -19,10 +19,8 @@ for(let i=0;i<120;i++){await A.waitForTimeout(1000);const a=await list(A),bb=awa
 await B.screenshot({path:process.env.OUT+'/sync-b.png'});
 console.log('statut A',await A.textContent('#sy-st'));
 /* suppression sur A, puis reconnexion automatique après rechargement des deux */
-await A.click('#sync button[value=close]');await A.click('.course:has-text("Zola") .c-row').catch(()=>{});
-await A.evaluate(()=>{});
-const z=A.locator('.course',{hasText:'Zola'});if(!(await z.getAttribute('class')).includes('open'))await z.locator('.c-row').click();
-await z.locator('.btn.danger').click();await z.locator('.btn.danger').click();await A.waitForTimeout(500);
+await A.click('#sync button[value=close]');await A.fill('#lib-q','Zola');await A.waitForTimeout(300);await A.click('.c-line');await A.waitForTimeout(300);
+await A.click('.c-more');await A.click('.cm-it.danger');await A.click('.cm-it.danger');await A.waitForTimeout(500);
 await A.reload();await B.reload();
 for(let i=0;i<30;i++){await A.waitForTimeout(1000);const bb=await list(B);if(bb.length==1){console.log('suppression propagée, B',bb,'relié auto ✓');break;}if(i==29)console.log('B toujours',bb);}
 console.log('erreurs',errs);await b.close();})();
