@@ -15,10 +15,10 @@ await p.fill('#f-titre','Révolution française');await p.fill('#f-mat','Histoir
 await p.click('#fin .btn.primary');await p.waitForTimeout(800);
 console.log('téléchargé',dl);
 await p.click('#tab-cours');await p.waitForTimeout(600);
-const card=await p.$('.course');const bb=await card.boundingBox();await p.mouse.move(bb.x+120,bb.y+40);await p.waitForTimeout(500);
-const btn=await p.$('.course .btn');const b2=await btn.boundingBox();await p.mouse.move(b2.x+20,b2.y+10);await p.waitForTimeout(500);
+const card=await p.$('.m-tile');const bb=await card.boundingBox();await p.mouse.move(bb.x+120,bb.y+40);await p.waitForTimeout(500);
+const btn=await p.$('.c-line');const b2=await btn.boundingBox();await p.mouse.move(b2.x+20,b2.y+10);await p.waitForTimeout(500);
 await p.screenshot({path:'fin-2.png'});
-console.log('carte',await p.$eval('.course',e=>e.innerText.slice(0,160).replace(/\n/g,' | ')));
-await p.click('text=Modifier');await p.waitForTimeout(300);console.log('modifier ouvre',await p.$eval('#fin',d=>d.open),await p.inputValue('#f-mat'));
+console.log('carte',await p.$eval('.c-resume',e=>e.innerText.slice(0,160).replace(/\n/g,' | ')));
+await p.click('.c-resume');await p.waitForTimeout(300);await p.click('.c-more');await p.click('.cm-it:has-text("Modifier")');await p.waitForTimeout(300);console.log('modifier ouvre',await p.$eval('#fin',d=>d.open),await p.inputValue('#f-mat'));
 await p.keyboard.press('Escape');
 console.log('erreurs',errs);await b.close();})();

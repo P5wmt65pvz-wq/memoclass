@@ -42,10 +42,10 @@ const URL=process.argv[2]||'http://localhost:8131/index.html';
     await p.keyboard.press('Escape');await p.waitForTimeout(500);
     // cascade des cartes
     await p.evaluate(()=>new Promise(ok=>{const r=indexedDB.open('memovox',2);r.onsuccess=()=>{const t=r.result.transaction('cours','readwrite');const st=t.objectStore('cours');for(let i=0;i<4;i++)st.put({id:String(2e12+i),title:'Cours '+i,subject:'Histoire',date:Date.now()-i*864e5,duration:60000,mime:'audio/webm',blob:new Blob([new Uint8Array(10)],{type:'audio/webm'}),transcript:'',docs:[]});t.oncomplete=ok;};}));
-    const casc=await p.evaluate(()=>new Promise(ok=>{document.getElementById('tab-cours').click();setTimeout(()=>ok([...document.querySelectorAll('.course')].map(e=>e.classList.contains('rise')?e.style.getPropertyValue('--d'):'-')),120);}));
+    const casc=await p.evaluate(()=>new Promise(ok=>{document.getElementById('tab-cours').click();setTimeout(()=>ok([...document.querySelectorAll('.m-tile')].map(e=>e.classList.contains('rise')?e.style.getPropertyValue('--d'):'-')),120);}));
     console.log(tag,'cascade',casc);if(casc.length<4||casc[1]!=='45ms')errs.push(tag+': pas de cascade '+casc);
     await p.waitForTimeout(900);
-    const done=await p.evaluate(()=>document.querySelectorAll('.course.rise').length);if(done)errs.push(tag+': cascade pas finie');
+    const done=await p.evaluate(()=>document.querySelectorAll('.m-tile.rise').length);if(done)errs.push(tag+': cascade pas finie');
     const ov=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(ov>0)errs.push(tag+': débordement '+ov);
     await c.close();
   }

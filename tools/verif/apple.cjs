@@ -23,18 +23,10 @@ const URL=process.argv[2]||'http://localhost:8131/index.html';
     if(Math.abs(ind1[0])>1||Math.abs(ind1[1])>1)errs.push(tag+': pastille pas sous Mes cours '+ind1);
     if(mid<3)errs.push(tag+': la pastille ne glisse pas');
     await p.screenshot({path:'apple-'+tag+'-cours.png'});
-    // cartes : la 1re est ouverte ; on la referme puis on rouvre la 2e
-    const card=p.locator('.course').first();
-    const hOpen=await card.evaluate(e=>e.offsetHeight);
-    await card.locator('.c-row').click();await p.waitForTimeout(700);
-    const hClosed=await card.evaluate(e=>[e.offsetHeight,e.querySelector('.c-wrap').inert]);
-    console.log(tag,'carte ouverte',hOpen,'refermée',hClosed);
-    if(!(hClosed[0]<hOpen-60)||!hClosed[1])errs.push(tag+': la carte ne se referme pas '+hOpen+' → '+hClosed);
-    const c2=p.locator('.course').nth(1);const h2a=await c2.evaluate(e=>e.offsetHeight);
-    const [h2m,h2b]=await c2.evaluate(e=>new Promise(ok=>{const hs=[];e.querySelector('.c-row').click();const t0=performance.now();
-      (function f(){hs.push(e.offsetHeight);if(performance.now()-t0<800)requestAnimationFrame(f);else{const a=hs[0],z=hs[hs.length-1];ok([hs.filter(h=>h>a&&h<z).length,z]);}})();}));   // images intermédiaires, hauteur finale
-    console.log(tag,'2e carte : fermée',h2a,'images intermédiaires',h2m,'ouverte',h2b);
-    if(!(h2b>h2a+60))errs.push(tag+': 2e carte pas ouverte');if(h2m<3)errs.push(tag+': ouverture pas progressive');
+    // rangement : une matière, puis un cours qui s'ouvre sur son texte
+    await p.click('.m-tile');await p.waitForTimeout(400);await p.click('.c-line');await p.waitForTimeout(500);
+    const cv=await p.evaluate(()=>[document.getElementById('lib-h').textContent,!!document.querySelector('.c-view .c-player')]);
+    console.log(tag,'cours ouvert',cv);if(!cv[1])errs.push(tag+': le cours ne s’ouvre pas');
     // barre du haut : reste en haut et devient compacte
     await p.mouse.wheel(0,900);await p.waitForTimeout(700);
     const hd=await p.evaluate(()=>[scrollY,Math.round(document.querySelector('header').getBoundingClientRect().top),document.body.classList.contains('scrolled'),getComputedStyle(document.querySelector('header'),'::before').opacity]);
