@@ -72,3 +72,9 @@ Demande d'Adrien : ajouter à Mémoclass les deux effets qu'il a envoyés (« Br
 - `mvTunnelGL` : dans `mvStartFx`, le tunnel bleu (16,4 → 18,9 s) est un tunnel de particules (120 × 360 points, 80 × 240 sur appareil modeste), lumière ajoutée seulement (ne fonce pas le fond). Sans WebGL, l'ancien tunnel dessiné reste.
 - Mesure (Chromium, processeur ×4, `deviceMemory` 4, accueil 4 s) : 126 images dont 6 lentes avec le métal, 123 dont 7 sans : rien de plus.
 - Rendu logiciel (WebGL sans carte graphique : SwiftShader, llvmpipe) : métal fixe et tunnel dessiné d'avant, quel que soit l'appareil (`?metal=anime` force pour tester).
+
+## Synchronisation et importance (21/12/2026)
+Demandes d'Adrien : avoir ses cours du Chromebook aussi sur son PC ; choisir un niveau d'importance après chaque enregistrement.
+- Bouton « Synchroniser » (Mes cours, `#sync`, fonctions `sy*`) : on relie deux appareils une fois avec un code à 6 chiffres (pair temporaire `memoclass-code-XXXXXX`), puis chacun garde un identifiant fixe (`localStorage` `memoclass.appareil`) et celui de l'autre (`memoclass.relie`) : dès que les deux sont ouverts, ils se retrouvent seuls. Les cours manquants passent en direct (WebRTC, PeerJS 1.5.5 en `raw`, morceaux de 64 Ko) ; un texte précis remplace un brouillon ; titre, matière, notes, importance suivent le plus récent (`c.mod`) ; les suppressions suivent (`memoclass.supprimes`, `tomb()`). Limite : les deux appareils doivent être ouverts en même temps. Test : `tools/verif/sync.cjs` (30 Mo recopiés en 2 s). Serveur de mise en relation : 0.peerjs.com (dit dans les mentions légales).
+- Importance (`c.imp` : 0 Normal, 1 ★ Important, 2 ★★ Très important) : choisie sur la carte `#fin` (`impSet`), étoiles devant le titre, puce « ★ Importants ». Test : `tools/verif/imp.cjs`.
+- Proposition de rangement (matières en dossiers, chapitres, texte d'abord) montrée en maquette, pas encore appliquée : en attente de la réponse d'Adrien.
