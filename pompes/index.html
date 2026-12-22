@@ -65,6 +65,8 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(20px,
 .btn.grand{justify-content:flex-start;padding:14px 18px}
 .btn.petit{min-height:46px;font-size:15px;padding:10px 14px;border-radius:16px}
 .duo-t{font-size:20px;margin-bottom:12px}
+.lien{display:block;margin:4px auto 0;min-height:44px;padding:8px 12px;color:#c2410c;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#relance{width:100%;margin-top:12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .joueur{background:#fffaf5;border:1px solid var(--line);border-radius:20px;padding:16px 12px 14px;text-align:center;position:relative;min-width:0}
 .ava{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px;color:#fff;background:linear-gradient(135deg,#ffb347,#ff5a1f);box-shadow:0 0 0 4px #fff,0 0 0 6px #ffd9bf}
@@ -223,7 +225,7 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
       <div class="done">✓ Tes pompes du jour sont faites. À demain !</div>
       <div class="acts">
         <button class="btn feu grand" id="goCam"><span class="ico">📹</span><span class="txt">Filmer mes pompes<small>La caméra compte et enregistre la vidéo</small></span></button>
-        <button class="btn sec grand" id="goTouch"><span class="ico">✋</span><span class="txt">Compter sans caméra<small>Touche l'écran à chaque pompe</small></span></button>
+        <button class="lien" id="goTouch">Pas de caméra ? Compter en touchant l'écran</button>
       </div>
     </div>
 
@@ -237,6 +239,7 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
       <p class="encourage" id="encourage"></p>
       <div class="alerte" id="alerte"></div>
       <div class="gage" id="gageBox" hidden>Gage du perdant : <b id="gageTxt"></b></div>
+      <button class="btn feu petit" id="relance" hidden></button>
       <div class="acts" id="relierBox"><button class="btn sec petit" id="goRelier">➕ Inviter quelqu'un à faire le défi avec toi</button></div>
     </div>
   </section>
@@ -418,6 +421,7 @@ function rendre(){
   $('streak').textContent=sm?'🔥 '+pl(sm,'jour')+' d\u2019affilée':'🔥 Lance ta série aujourd\u2019hui';
   $('heroMsg').textContent=c<1?'Le défi n\u2019a pas encore commencé. Prépare-toi !':f>=c?'':f>0?'Plus que '+pl(c-f,'pompe')+'. Tu peux les faire en plusieurs fois dans la journée.':'Aujourd\u2019hui, c\u2019est '+pl(c,'pompe')+'. Une de plus qu\u2019hier, tu y es presque habitué.';
   const fp=P?fait(P):0,np=P&&P.nom||'Ton partenaire';
+  const rl=$('relance');rl.hidden=!E.relie||c<1||(f>=c&&fp>=c);rl.textContent=fp>=c?'💪 Dire à '+np+' que je m\u2019y mets':f>=c?'👋 Relancer '+np:'👋 Proposer à '+np+' de les faire ensemble';
   $('encourage').textContent=!E.relie?'Le défi est plus facile à deux : chacun voit les pompes de l\u2019autre, jour après jour.':(f>=c&&fp>=c)?'Vous avez tous les deux fini. Belle journée, à demain !':fp>=c?np+' a déjà fini ses pompes. À toi de jouer !':f>=c?'Tu as fini. '+np+' doit encore faire les siennes.':'Aucun de vous deux n\u2019a encore fini. Qui commence ?';
   rendreProgres();
 }
@@ -582,7 +586,7 @@ function monId(){if(!E.id){E.id='pompes-'+crypto.getRandomValues(new Uint32Array
 function pub(){return {nom:E.moi.nom,jours:E.moi.jours,mod:E.moi.mod||0,debut:E.debut,gage:E.gage,gmod:E.gmod||0}}
 function lib(){if(!SY.lib)SY.lib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{SY.lib=null;ko()};document.head.appendChild(s)});return SY.lib}
 function envoie(m){try{if(SY.co&&SY.co.open)SY.co.send(m)}catch(e){}}
-function etatPill(){const on=!!(SY.co&&SY.co.open);$('etatPote').classList.toggle('on',on);$('etatPote').querySelector('span').textContent=on?(E.pote&&E.pote.nom||'Partenaire')+' en ligne':E.relie?(E.pote&&E.pote.nom||'Partenaire')+' hors ligne':'Pas relié'}
+function etatPill(){const on=!!(SY.co&&SY.co.open);$('etatPote').classList.toggle('on',on);$('etatPote').querySelector('span').textContent=E.relie?(E.pote&&E.pote.nom||'Partenaire'):'Inviter';$('etatPote').title=on?'En ligne':'Hors ligne'}
 function brancher(c){SY.co=c;c.on('open',()=>{envoie({t:'salut',id:monId(),e:pub()});etatPill();rendre();envoieEnAttente()});c.on('data',recoit);c.on('close',()=>{if(SY.co===c)SY.co=null;$('jPote').classList.remove('direct');etatPill();rendre()});c.on('error',()=>{})}
 async function enLigne(){if(SY.peer||!E.relie)return;try{await lib()}catch(e){return}
   const p=new Peer(monId(),{debug:0});SY.peer=p;p.on('connection',brancher);p.on('open',()=>{if(!SY.co||!SY.co.open)brancher(p.connect(E.relie,{serialization:'binary'}))});
@@ -613,6 +617,9 @@ $('rejoindre').onclick=async()=>{const code=$('codeIn').value.replace(/\D/g,'');
   t.on('error',e=>$('relierNote').textContent=e.type==='peer-unavailable'?'Code introuvable : vérifie-le.':'Erreur de connexion.')};
 function relieOk(){$('dRelier').close();toast('Partenaire ajouté');if(SY.peer){SY.peer.destroy();SY.peer=null}SY.co=null;enLigne();rendre()}
 
+$('relance').onclick=async()=>{const c=cible(),f=fait(E.moi),fp=E.pote?fait(E.pote):0,np=E.pote&&E.pote.nom||'';
+  const t=fp>=c?'J\u2019y vais, je fais mes '+c+' pompes du jour 💪':f>=c?'J\u2019ai fait mes '+c+' pompes du jour ✅ À toi '+np+' !':'On fait nos '+c+' pompes du jour ? 🔥';const u=location.href.split('#')[0].split('?')[0];
+  if(navigator.share){try{await navigator.share({text:t+' '+u});return}catch(e){if(e.name==='AbortError')return}}open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')};
 /* ================= réglages ================= */
 function remplirReglages(){$('rNom').value=E.moi.nom||'';$('rDebut').value=E.debut;$('rGage').value=E.gage||'';$('rHeure').value=E.heure||'18:30'}
 $('rNom').onchange=e=>{E.moi.nom=e.target.value.trim();sauve();rendre();envoie({t:'etat',e:pub()})};
