@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Défi Pompes à deux</title>
-<meta name="description" content="Une pompe le 1er jour, une de plus chaque jour, avec un pote. La caméra compte tes pompes, ton pote voit ton score en direct.">
+<meta name="description" content="Une pompe le 1er jour, une de plus chaque jour, à deux. La caméra compte et filme tes pompes.">
 <meta name="theme-color" content="#0a0708">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -99,7 +99,14 @@ h2{font-size:22px;margin-bottom:6px}
 /* séance caméra */
 #seance{position:fixed;inset:0;z-index:20;background:#000;display:none}
 #seance.on{display:block}
-#seance video,#seance canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#seance video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#seance canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#seance.cam .compte{display:none}
+#seance.cam .hud{background:linear-gradient(180deg,transparent 62%,rgba(0,0,0,.7))}
+#seance .etat{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:99px;color:var(--mute)}
+#seance .etat i{width:9px;height:9px;border-radius:50%;background:#777}
+#seance .etat.ok{color:#fff}#seance .etat.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.apercu{width:100%;max-height:52vh;border-radius:16px;background:#000;display:block;margin:6px 0}
 #seance .hud{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) 16px calc(18px + var(--safe-b));background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 30%,transparent 62%,rgba(0,0,0,.75))}
 #seance .hud{pointer-events:none}#seance .hud button{pointer-events:auto}
 #seance .haut{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -142,7 +149,7 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 <main>
   <div class="top">
     <div class="logo"><img src="icone-192.png" alt="">Défi Pompes</div>
-    <button class="pill" id="etatPote" aria-label="Lien avec ton pote"><i></i><span>Pas relié</span></button>
+    <button class="pill" id="etatPote" aria-label="Partenaire"><i></i><span>Pas relié</span></button>
   </div>
 
   <section class="vue on" id="v-accueil">
@@ -152,8 +159,8 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
         <div class="in"><div class="n" id="faitN">0</div><div class="s" id="cibleTxt">sur 1 pompe</div></div></div>
       <div class="done">✓ Pompes du jour faites !</div>
       <div class="acts">
-        <button class="btn feu" id="goCam">🔥 Me filmer, ça compte tout seul</button>
-        <button class="btn sec" id="goTouch">👃 Compter au nez (téléphone au sol)</button>
+        <button class="btn feu" id="goCam">Filmer</button>
+        <button class="btn sec" id="goTouch">Sans caméra</button>
       </div>
     </div>
 
@@ -161,11 +168,11 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
       <div class="duo">
         <div class="joueur" id="jMoi"><span class="live">EN DIRECT</span><div class="nom" id="nomMoi">Moi</div><div class="c" id="cMoi">0<small>/1</small></div><div class="serie" id="sMoi">🔥 0 jour</div><div class="etat" id="eMoi"></div></div>
         <div class="vs">VS</div>
-        <div class="joueur" id="jPote"><span class="live">EN DIRECT</span><div class="nom" id="nomPote">Ton pote</div><div class="c" id="cPote">–</div><div class="serie" id="sPote"></div><div class="etat" id="ePote">Pas encore relié</div></div>
+        <div class="joueur" id="jPote"><span class="live">EN DIRECT</span><div class="nom" id="nomPote">Partenaire</div><div class="c" id="cPote">–</div><div class="serie" id="sPote"></div><div class="etat" id="ePote">Pas encore relié</div></div>
       </div>
       <div class="alerte" id="alerte"></div>
-      <div class="gage">Le premier qui rate un jour a perdu : <b id="gageTxt">il paie le resto</b>.</div>
-      <div class="acts" id="relierBox"><button class="btn sec petit" id="goRelier">🤝 Relier mon pote</button></div>
+      <div class="gage" id="gageBox" hidden>Gage du perdant : <b id="gageTxt"></b></div>
+      <div class="acts" id="relierBox"><button class="btn sec petit" id="goRelier">Ajouter un partenaire</button></div>
     </div>
   </section>
 
@@ -175,11 +182,11 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
       <div class="stats"><div><b id="stTotal">0</b><span>pompes en tout</span></div><div><b id="stSerie">0</b><span>jours d'affilée</span></div><div><b id="stRecord">0</b><span>record en un jour</span></div></div>
       <p class="note" id="projection"></p>
       <div class="cal" id="cal"></div>
-      <div class="leg"><span><em style="background:linear-gradient(135deg,#ff6a1a,#ff2d55)"></em>toi : fait</span><span><em style="background:var(--ok);border-radius:50%;width:8px;height:8px"></em>ton pote : fait</span><span><em style="outline:1px solid rgba(255,45,85,.6)"></em>raté</span></div>
+      <div class="leg"><span><em style="background:linear-gradient(135deg,#ff6a1a,#ff2d55)"></em>toi : fait</span><span><em style="background:var(--ok);border-radius:50%;width:8px;height:8px"></em>partenaire : fait</span><span><em style="outline:1px solid rgba(255,45,85,.6)"></em>raté</span></div>
     </div>
     <div class="card">
       <h2>Preuves vidéo</h2>
-      <p class="note">Tes vidéos et celles de ton pote restent sur vos téléphones : elles ne passent par aucun serveur.</p>
+      <p class="note">Les vidéos restent sur vos appareils, sans serveur.</p>
       <div class="preuves" id="preuves"></div>
     </div>
   </section>
@@ -198,14 +205,14 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
         <button class="btn sec petit" id="goIcs">📅 Ajouter le rappel quotidien à mon agenda</button>
         <button class="btn sec petit" id="goNotif">🔔 Activer les notifications</button>
         <button class="btn sec petit" id="goInstall">📲 Installer l'appli sur l'écran d'accueil</button>
-        <button class="btn sec petit" id="goRelier2">🤝 Relier / changer de pote</button>
+        <button class="btn sec petit" id="goRelier2">Changer de partenaire</button>
       </div>
       <p class="note" id="notifNote"></p>
     </div>
     <div class="card">
       <h2>Comment ça marche</h2>
       <p class="note">Pose ton téléphone par terre, à environ 2 mètres, pour qu'il te voie <b>de profil</b>, tout le corps dans l'image. La caméra repère tes épaules, coudes et poignets : une pompe compte quand tu descends (bras pliés) puis remontes (bras tendus). Rien n'est envoyé sur Internet : l'image est analysée dans ton téléphone.</p>
-      <p class="note">Ton pote et toi êtes reliés directement, téléphone à téléphone. Vos scores s'échangent dès que vos deux applis sont ouvertes en même temps ; pendant une séance, l'autre voit ton compteur en direct.</p>
+      <p class="note">Les deux appareils sont reliés directement. Les scores s'échangent quand les deux applis sont ouvertes ; pendant une séance, le compteur s'affiche en direct chez l'autre.</p>
       <p class="note"><a href="../mentions-legales.html">Mentions légales</a> · Détection des mouvements : MediaPipe (Google, Apache-2.0) · Liaison : PeerJS (MIT, serveur de mise en relation 0.peerjs.com).</p>
     </div>
   </section>
@@ -218,10 +225,10 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 </nav>
 
 <div id="seance" aria-live="polite">
-  <video id="cam" playsinline muted></video><canvas id="squel"></canvas>
+  <video id="cam" playsinline muted></video><canvas id="vue"></canvas><canvas id="squel"></canvas>
   <div id="zone" aria-label="Touche l'écran avec ton nez à chaque pompe"></div>
   <div class="hud">
-    <div class="haut"><span class="rec" id="recTag" hidden><i></i>Preuve</span><span class="pote" id="poteLive"></span><button class="btn sec petit" id="stop" style="margin-left:auto">✕</button></div>
+    <div class="haut" style="justify-content:flex-start"><button class="btn sec petit" id="stop" aria-label="Annuler">✕</button><span class="rec" id="recTag" hidden><i></i>REC</span><span class="etat" id="detTag" hidden><i></i>Détection</span><span class="pote" id="poteLive"></span></div>
     <div class="compte"><div class="n" id="sN">0</div><div class="reste" id="sReste"></div></div>
     <div>
       <div class="conseil" id="conseil">Préparation de la caméra…</div>
@@ -231,11 +238,11 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 </div>
 
 <dialog id="dRelier">
-  <h3>Relier ton pote</h3>
+  <h3>Ajouter un partenaire</h3>
   <p class="note">Une seule fois : l'un crée un code, l'autre le tape. Ensuite vos deux applis se retrouvent toutes seules.</p>
   <div class="acts"><button class="btn feu petit" id="creerCode">Créer un code</button></div>
   <div class="code" id="codeAff" hidden></div>
-  <label class="f" for="codeIn">Ou tape le code de ton pote</label>
+  <label class="f" for="codeIn">Ou saisis son code</label>
   <div class="row"><input type="text" id="codeIn" inputmode="numeric" maxlength="6" placeholder="123456"><button class="btn sec petit" id="rejoindre" style="flex:0 0 auto">Relier</button></div>
   <p class="note" id="relierNote"></p>
   <div class="acts"><button class="btn sec petit" data-close>Fermer</button></div>
@@ -255,12 +262,17 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 <dialog id="dBienvenue">
   <div style="text-align:center"><img src="icone-192.png" alt="" width="72" height="72" style="border-radius:20px"></div>
   <h3 style="text-align:center;margin-top:8px">Le défi des pompes</h3>
-  <p class="note" style="text-align:center">1 pompe le premier jour, 2 le deuxième… une de plus chaque jour, avec un pote. Le premier qui rate un jour a perdu.</p>
-  <label class="f" for="bNom">Ton prénom (ton pote le verra)</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name">
+  <p class="note" style="text-align:center">1 pompe le premier jour, 2 le deuxième… une de plus chaque jour. Le premier qui rate un jour a perdu.</p>
+  <label class="f" for="bNom">Ton prénom</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name">
   <label class="f">Quand commencer ?</label>
   <div class="row"><label class="btn sec petit"><input type="radio" name="bq" id="bAuj" checked> Aujourd'hui</label><label class="btn sec petit"><input type="radio" name="bq" id="bJan"> Le 1er janvier</label></div>
   <input type="hidden" id="bDebut">
   <div class="acts"><button class="btn feu" id="bGo">🔥 C'est parti</button></div>
+</dialog>
+<dialog id="dVideo">
+  <h3 id="vTitre">Ta vidéo</h3>
+  <video class="apercu" id="vApercu" controls playsinline></video>
+  <div class="acts"><button class="btn feu petit" id="vEnvoyer">Envoyer</button><button class="btn sec petit" id="vEnreg">Enregistrer</button><button class="btn sec petit" data-close>Fermer</button></div>
 </dialog>
 <div class="toast" id="toast"></div>
 
@@ -273,8 +285,8 @@ const jourISO=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneO
 const auj=()=>jourISO(new Date());
 const nbJ=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 function charge(){try{return JSON.parse(localStorage.getItem(K))||null}catch(e){return null}}
-let E=charge()||{moi:{nom:'',jours:{}},pote:null,debut:auj(),gage:'il paie le resto',heure:'18:30',id:null,relie:null};
-E.moi.jours=E.moi.jours||{};
+let E=charge()||{moi:{nom:'',jours:{}},pote:null,debut:auj(),gage:'',heure:'18:30',id:null,relie:null};
+E.moi.jours=E.moi.jours||{};if(E.gage==='il paie le resto')E.gage='';
 function sauve(){E.moi.mod=Date.now();try{localStorage.setItem(K,JSON.stringify(E))}catch(e){};pourSW();}
 const numJour=(d=auj())=>nbJ(E.debut,d)+1;
 const cible=(d=auj())=>Math.max(0,numJour(d));
@@ -298,13 +310,13 @@ function rendre(){
   $('cMoi').innerHTML=f+'<small>/'+c+'</small>';$('sMoi').textContent='🔥 '+pl(serie(E.moi),'jour');
   $('jMoi').classList.toggle('ok',c>0&&f>=c);$('eMoi').textContent=c>0&&f>=c?'✓ fait':'à faire';
   const P=E.pote;
-  if(P){$('nomPote').textContent=P.nom||'Ton pote';const fp=fait(P);$('cPote').innerHTML=fp+'<small>/'+c+'</small>';$('sPote').textContent='🔥 '+pl(serie(P),'jour');
+  if(P){$('nomPote').textContent=P.nom||'Partenaire';const fp=fait(P);$('cPote').innerHTML=fp+'<small>/'+c+'</small>';$('sPote').textContent='🔥 '+pl(serie(P),'jour');
     $('jPote').classList.toggle('ok',c>0&&fp>=c);$('ePote').textContent=c>0&&fp>=c?'✓ fait':(SY.co?'à faire':'vu '+depuis(P.vu));}
   $('relierBox').hidden=!!E.relie;
-  $('gageTxt').textContent=E.gage||'il paie le resto';
+  $('gageTxt').textContent=E.gage||'';$('gageBox').hidden=!E.gage;
   const rm=premierRate(E.moi),rp=premierRate(P);let a='';
-  if(rm&&(!rp||rm<=rp))a='😬 Tu as raté le jour '+(numJour(rm))+'. Selon le pari, '+(E.gage||'tu paies le resto')+'… mais tu peux continuer !';
-  else if(rp)a='🏆 '+(P.nom||'Ton pote')+' a raté le jour '+numJour(rp)+' : tu as gagné le pari !';
+  if(rm&&(!rp||rm<=rp))a='Jour '+numJour(rm)+' manqué.'+(E.gage?' Gage : '+E.gage+'.':'');
+  else if(rp)a=(P.nom||'Partenaire')+' a manqué le jour '+numJour(rp)+'.';
   $('alerte').textContent=a;$('alerte').classList.toggle('on',!!a);
   feuForce=c?0.45+0.55*p:0.5;
   rendreProgres();
@@ -339,59 +351,80 @@ let AC=null;function bip(f=660,d=.09,v=.08){try{AC=AC||new AudioContext();const 
 /* ================= séance ================= */
 let S={n:0,mode:'cam',stream:null,rec:null,morceaux:[],lm:null,run:false,etat:'haut',ang:null,base:null};
 function majCompte(pop){const c=cible(),deja=fait(E.moi),tot=deja+S.n;$('sN').textContent=S.n;if(pop){$('sN').classList.remove('pop');void $('sN').offsetWidth;$('sN').classList.add('pop')}
-  $('sReste').textContent=tot>=c?(c?'🔥 Objectif du jour atteint ! ('+tot+'/'+c+')':''):'encore '+pl(c-tot,'pompe')+' pour aujourd\u2019hui';envoie({t:'live',n:tot,c,on:true})}
-function plus(){S.n++;majCompte(true);bip(S.n+fait(E.moi)>=cible()?990:660);if(navigator.vibrate)navigator.vibrate(30)}
+  $('sReste').textContent=tot>=c?(c?'Objectif atteint · '+tot+'/'+c:''):'Reste '+(c-tot);envoie({t:'live',n:tot,c,on:true})}
+function plus(){S.n++;S.flash=1;majCompte(true);bip(S.n+fait(E.moi)>=cible()?990:660);if(navigator.vibrate)navigator.vibrate(30)}
 $('moins').onclick=()=>{if(S.n>0){S.n--;majCompte()}};
 $('goTouch').onclick=()=>ouvrir('toucher');$('goCam').onclick=()=>ouvrir('cam');
 $('zone').addEventListener('pointerdown',e=>{e.preventDefault();plus()});
-let WL=null;async function ouvrir(mode){try{WL=await navigator.wakeLock?.request('screen')}catch(e){}S.n=0;S.mode=mode;S.etat='haut';S.ang=null;S.base=null;S.morceaux=[];$('seance').className='on'+(mode==='toucher'?' toucher':'');majCompte();
-  $('conseil').textContent=mode==='toucher'?'Pose le téléphone sous ton visage et touche l\u2019écran avec le nez à chaque pompe.':'Préparation de la caméra…';
+let WL=null;async function ouvrir(mode){try{WL=await navigator.wakeLock?.request('screen')}catch(e){}S.n=0;S.mode=mode;S.etat='haut';S.ang=null;S.base=null;S.morceaux=[];S.flash=0;
+  $('seance').className='on '+(mode==='toucher'?'toucher':'cam');$('detTag').hidden=true;majCompte();
+  $('conseil').textContent=mode==='toucher'?'Touche l\u2019écran à chaque pompe.':'Ouverture de la caméra…';
   try{AC=AC||new AudioContext();AC.resume()}catch(e){}
   if(mode==='cam')demarreCam()}
+/* image composée : la vidéo enregistrée = caméra (effet miroir) + compteur en haut à droite */
+function taille(){const cv=$('vue'),r=innerWidth/innerHeight,L=720;const W=r<1?Math.round(L*r):L,H=r<1?L:Math.round(L/r);
+  for(const c of [$('vue'),$('squel')])if(c.width!==W||c.height!==H){c.width=W;c.height=H}return [W,H]}
+function cadre(v,W,H){const vw=v.videoWidth||640,vh=v.videoHeight||480,k=Math.max(W/vw,H/vh);return {k,ox:(W-vw*k)/2,oy:(H-vh*k)/2,vw,vh}}
+function compose(){const v=$('cam'),cv=$('vue'),[W,H]=taille(),g=cv.getContext('2d');if(v.readyState<2)return;const f=cadre(v,W,H);
+  g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(v,f.ox,f.oy,f.vw*f.k,f.vh*f.k);g.restore();
+  const c=cible(),tot=fait(E.moi)+S.n,u=W/360;S.flash=Math.max(0,S.flash-.06);
+  const bw=118*u,bh=82*u,x=W-bw-14*u,y=14*u;g.fillStyle='rgba(10,7,8,.72)';g.beginPath();g.roundRect(x,y,bw,bh,18*u);g.fill();
+  if(S.flash>0){g.strokeStyle='rgba(255,106,26,'+S.flash+')';g.lineWidth=4*u;g.stroke()}
+  g.textAlign='right';g.fillStyle='#fff';g.font='800 '+48*u+'px "Bricolage Grotesque",sans-serif';g.fillText(String(tot),x+bw-14*u,y+52*u);
+  g.fillStyle='#ffc53d';g.font='700 '+13*u+'px Inter,sans-serif';g.fillText('/ '+c+' · Jour '+numJour(),x+bw-14*u,y+72*u);
+  g.textAlign='left';g.fillStyle='rgba(255,255,255,.85)';g.font='600 '+12*u+'px Inter,sans-serif';g.fillText(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),14*u,H-16*u)}
 async function demarreCam(){
   try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
-  catch(e){$('conseil').textContent='Caméra refusée ou absente. Tu peux compter au nez à la place.';return ouvrir('toucher')}
+  catch(e){$('conseil').textContent='Caméra indisponible : mode sans caméra.';return ouvrir('toucher')}
   const v=$('cam');v.srcObject=S.stream;await v.play().catch(()=>{});
-  try{const t=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
-    if(t){S.rec=new MediaRecorder(S.stream,{mimeType:t,videoBitsPerSecond:450000});S.rec.ondataavailable=e=>e.data.size&&S.morceaux.push(e.data);S.rec.start(1000);$('recTag').hidden=false}}catch(e){}
-  $('conseil').textContent='Chargement de la détection…';
-  try{await chargePose()}catch(e){$('conseil').textContent='Détection indisponible (connexion ?). Compte au nez ou avec les boutons.';$('seance').classList.add('toucher');return}
-  $('conseil').textContent='Mets-toi de profil, tout le corps dans l\u2019image.';S.run=true;requestAnimationFrame(boucleCam)}
+  S.run=true;requestAnimationFrame(boucleCam);
+  try{const t=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+    if(t&&$('vue').captureStream){S.rec=new MediaRecorder($('vue').captureStream(30),{mimeType:t,videoBitsPerSecond:1200000});S.rec.ondataavailable=e=>e.data.size&&S.morceaux.push(e.data);S.rec.start(1000);$('recTag').hidden=false}}catch(e){}
+  $('conseil').textContent='Chargement…';
+  try{await chargePose()}catch(e){$('conseil').textContent='Comptage auto indisponible : touche l\u2019écran à chaque pompe.';$('zone').style.display='block';return}
+  $('detTag').hidden=false;$('conseil').textContent='Place-toi de profil, corps entier visible.'}
 let PL=null;
 async function chargePose(){if(PL)return;const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
   const f=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
   const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1});
   try{PL=await V.PoseLandmarker.createFromOptions(f,opt('GPU'))}catch(e){PL=await V.PoseLandmarker.createFromOptions(f,opt('CPU'))}}
-let derT=0;
-function boucleCam(t){if(!S.run)return;const v=$('cam');if(v.readyState>=2&&t-derT>45){derT=t;const r=PL.detectForVideo(v,performance.now());const L=r.landmarks&&r.landmarks[0];dessine(L);if(L)analyse(L);else $('conseil').textContent='Je ne te vois pas : recule pour être en entier.'}requestAnimationFrame(boucleCam)}
+let derT=0,derC=0;
+function boucleCam(t){if(!S.run)return;const v=$('cam');if(t-derC>30){derC=t;compose()}
+  if(PL&&v.readyState>=2&&t-derT>45){derT=t;const r=PL.detectForVideo(v,performance.now());const L=r.landmarks&&r.landmarks[0];$('detTag').classList.toggle('ok',!!L);dessine(L);if(L)analyse(L);else $('conseil').textContent='Recule : corps entier visible.'}requestAnimationFrame(boucleCam)}
 /* logique de comptage, exposée pour les tests */
 function angle(a,b,c){const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=Math.hypot(...v1)*Math.hypot(...v2)||1;return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI}
 function analyse(L){const vis=i=>L[i].visibility??1;const g=vis(11)+vis(13)+vis(15),d=vis(12)+vis(14)+vis(16);const [e,c,p,h]=g>=d?[11,13,15,23]:[12,14,16,24];
-  if(vis(e)<.5||vis(c)<.5||vis(p)<.5){$('conseil').textContent='Montre bien ton bras à la caméra (de profil).';return}
+  if(vis(e)<.5||vis(c)<.5||vis(p)<.5){$('conseil').textContent='Bras non visible : mets-toi de profil.';return}
   const a=angle(L[e],L[c],L[p]);S.ang=S.ang==null?a:S.ang*.5+a*.5;
   const corps=Math.abs(L[e].y-L[h].y)<Math.abs(L[e].x-L[h].x)*1.2; // épaule et hanche à peu près à l'horizontale
-  if(!corps){$('conseil').textContent='Mets-toi en position de pompe.';return}
-  if(S.etat==='haut'&&S.ang<100){S.etat='bas';$('conseil').textContent='⬇️ En bas… remonte !'}
-  else if(S.etat==='bas'&&S.ang>150){S.etat='haut';$('conseil').textContent='💪 Encore !';plus()}
-  else if(S.etat==='haut')$('conseil').textContent='Descends jusqu\u2019à plier les bras.'}
-function dessine(L){const cv=$('squel'),v=$('cam');if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight}const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);if(!L)return;
-  g.lineWidth=6;g.lineCap='round';g.strokeStyle='rgba(255,140,40,.9)';[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b])=>{if((L[a].visibility??1)<.4||(L[b].visibility??1)<.4)return;g.beginPath();g.moveTo(L[a].x*cv.width,L[a].y*cv.height);g.lineTo(L[b].x*cv.width,L[b].y*cv.height);g.stroke()})}
-window.__pompes={angle,analyse:L=>{analyse(L);return {n:S.n,etat:S.etat}},reset:()=>{S.n=0;S.etat='haut';S.ang=null}};
+  if(!corps){$('conseil').textContent='En position.';return}
+  if(S.etat==='haut'&&S.ang<100){S.etat='bas';$('conseil').textContent='Remonte'}
+  else if(S.etat==='bas'&&S.ang>150){S.etat='haut';$('conseil').textContent='Descends';plus()}
+  else if(S.etat==='haut')$('conseil').textContent='Descends'}
+function dessine(L){const cv=$('squel'),v=$('cam'),W=cv.width,H=cv.height,g=cv.getContext('2d');g.clearRect(0,0,W,H);if(!L)return;const f=cadre(v,W,H),P=q=>[W-(f.ox+q.x*f.vw*f.k),f.oy+q.y*f.vh*f.k];
+  g.lineWidth=4;g.lineCap='round';g.strokeStyle='rgba(255,140,40,.85)';[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b])=>{if((L[a].visibility??1)<.4||(L[b].visibility??1)<.4)return;const A=P(L[a]),B=P(L[b]);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()})}
+window.__pompes={plus:()=>plus(),angle,analyse:L=>{analyse(L);return {n:S.n,etat:S.etat}},reset:()=>{S.n=0;S.etat='haut';S.ang=null}};
 $('stop').onclick=()=>fermer(false);$('fin').onclick=()=>fermer(true);
 async function fermer(garder){S.run=false;try{WL&&WL.release();WL=null}catch(e){}const n=S.n;
   const vid=await new Promise(ok=>{if(S.rec&&S.rec.state!=='inactive'){S.rec.onstop=()=>ok(new Blob(S.morceaux,{type:S.rec.mimeType}));S.rec.stop()}else ok(null)});
-  if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;S.rec=null;$('recTag').hidden=true;$('seance').className='';
-  if(garder&&n>0){const d=auj();E.moi.jours[d]=(E.moi.jours[d]||0)+n;sauve();rendre();toast(fait(E.moi)>=cible()?'🔥 Bravo, journée validée !':'+'+pl(n,'pompe')+' enregistrées');
+  if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;S.rec=null;$('recTag').hidden=true;$('zone').style.display='';$('seance').className='';if(garder&&vid&&vid.size>2e4)montreVideo(vid,n);
+  if(garder&&n>0){const d=auj();E.moi.jours[d]=(E.moi.jours[d]||0)+n;sauve();rendre();toast(fait(E.moi)>=cible()?'Journée validée':'+'+pl(n,'pompe'));
     if(vid&&vid.size>2e4){const id='moi:'+d+':'+Date.now();await idbMet(id,{qui:'moi',jour:d,n,blob:vid});envoieVideo(id)}}
   envoie({t:'live',on:false});envoie({t:'etat',e:pub()})}
 
+function nomVideo(b,n){return 'pompes-jour'+numJour()+'-'+n+(b.type.includes('mp4')?'.mp4':'.webm')}
+let VID=null;function montreVideo(b,n){VID={b,n};const v=$('vApercu');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(b);$('vTitre').textContent='Jour '+numJour()+' · '+pl(n,'pompe');
+  const f=new File([b],nomVideo(b,n),{type:b.type});$('vEnvoyer').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));$('dVideo').showModal()}
+$('vEnvoyer').onclick=async()=>{if(!VID)return;const f=new File([VID.b],nomVideo(VID.b,VID.n),{type:VID.b.type});try{await navigator.share({files:[f],title:'Pompes · jour '+numJour()})}catch(e){}};
+$('vEnreg').onclick=()=>{if(!VID)return;const a=document.createElement('a');a.href=URL.createObjectURL(VID.b);a.download=nomVideo(VID.b,VID.n);a.click()};
+$('dVideo').addEventListener('close',()=>$('vApercu').pause());
 /* ================= vidéos (IndexedDB) ================= */
 let DB=null;function idb(){return DB||(DB=new Promise((ok,ko)=>{const r=indexedDB.open('pompes',1);r.onupgradeneeded=()=>r.result.createObjectStore('videos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))}
 async function idbMet(k,v){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos','readwrite');t.objectStore('videos').put(v,k);t.oncomplete=ok})}
 async function idbTout(){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos'),s=t.objectStore('videos'),out=[];s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){out.push([c.key,c.value]);c.continue()}else ok(out)}})}
 async function montrePreuves(){const box=$('preuves');let l=[];try{l=await idbTout()}catch(e){}l.sort((a,b)=>a[0]<b[0]?1:-1);box.innerHTML=l.length?'':'<p class="note">Pas encore de vidéo : elles s\u2019enregistrent quand tu te filmes.</p>';
   l.slice(0,24).forEach(([k,v])=>{const d=document.createElement('div'),vi=document.createElement('video');vi.src=URL.createObjectURL(v.blob);vi.controls=true;vi.playsInline=true;vi.preload='metadata';
-    const p=document.createElement('p');p.textContent=(v.qui==='moi'?(E.moi.nom||'Moi'):(E.pote&&E.pote.nom||'Ton pote'))+' · jour '+numJour(v.jour)+' · '+v.n+' pompes';d.append(vi,p);box.appendChild(d)})}
+    const p=document.createElement('p');p.textContent=(v.qui==='moi'?(E.moi.nom||'Moi'):(E.pote&&E.pote.nom||'Partenaire'))+' · jour '+numJour(v.jour)+' · '+v.n+' pompes';d.append(vi,p);box.appendChild(d)})}
 
 /* ================= liaison entre les deux téléphones (PeerJS) ================= */
 const SY={lib:null,peer:null,co:null,tmp:null};
@@ -399,7 +432,7 @@ function monId(){if(!E.id){E.id='pompes-'+crypto.getRandomValues(new Uint32Array
 function pub(){return {nom:E.moi.nom,jours:E.moi.jours,mod:E.moi.mod||0,debut:E.debut,gage:E.gage,gmod:E.gmod||0}}
 function lib(){if(!SY.lib)SY.lib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{SY.lib=null;ko()};document.head.appendChild(s)});return SY.lib}
 function envoie(m){try{if(SY.co&&SY.co.open)SY.co.send(m)}catch(e){}}
-function etatPill(){const on=!!(SY.co&&SY.co.open);$('etatPote').classList.toggle('on',on);$('etatPote').querySelector('span').textContent=on?(E.pote&&E.pote.nom||'Pote')+' en ligne':E.relie?(E.pote&&E.pote.nom||'Pote')+' hors ligne':'Pas relié'}
+function etatPill(){const on=!!(SY.co&&SY.co.open);$('etatPote').classList.toggle('on',on);$('etatPote').querySelector('span').textContent=on?(E.pote&&E.pote.nom||'Partenaire')+' en ligne':E.relie?(E.pote&&E.pote.nom||'Partenaire')+' hors ligne':'Pas relié'}
 function brancher(c){SY.co=c;c.on('open',()=>{envoie({t:'salut',id:monId(),e:pub()});etatPill();rendre();envoieEnAttente()});c.on('data',recoit);c.on('close',()=>{if(SY.co===c)SY.co=null;$('jPote').classList.remove('direct');etatPill();rendre()});c.on('error',()=>{})}
 async function enLigne(){if(SY.peer||!E.relie)return;try{await lib()}catch(e){return}
   const p=new Peer(monId(),{debug:0});SY.peer=p;p.on('connection',brancher);p.on('open',()=>{if(!SY.co||!SY.co.open)brancher(p.connect(E.relie,{serialization:'binary'}))});
@@ -410,31 +443,31 @@ function fusion(e){if(!e)return;const P=E.pote=E.pote||{jours:{}};P.nom=e.nom;P.
 const recu={};
 function recoit(m){if(!m||typeof m!=='object')return;
   if(m.t==='salut'||m.t==='etat'){if(m.id&&!E.relie){E.relie=m.id;sauve()}fusion(m.e);rendre();etatPill();if(m.t==='salut')envoie({t:'etat',e:pub()})}
-  else if(m.t==='live'){$('jPote').classList.toggle('direct',!!m.on);if(m.on){$('cPote').innerHTML=m.n+'<small>/'+m.c+'</small>';$('poteLive').textContent='🔥 '+(E.pote&&E.pote.nom||'Ton pote')+' : '+m.n+'/'+m.c;$('poteLive').classList.add('on')}else{$('poteLive').classList.remove('on');rendre()}}
+  else if(m.t==='live'){$('jPote').classList.toggle('direct',!!m.on);if(m.on){$('cPote').innerHTML=m.n+'<small>/'+m.c+'</small>';$('poteLive').textContent='🔥 '+(E.pote&&E.pote.nom||'Partenaire')+' : '+m.n+'/'+m.c;$('poteLive').classList.add('on')}else{$('poteLive').classList.remove('on');rendre()}}
   else if(m.t==='vid'){recu[m.id]={meta:m,parts:[]}}
   else if(m.t==='vpart'){const r=recu[m.id];if(r)r.parts.push(m.b)}
-  else if(m.t==='vfin'){const r=recu[m.id];if(!r)return;delete recu[m.id];const blob=new Blob(r.parts,{type:r.meta.type});idbMet('pote:'+r.meta.jour+':'+r.meta.ts,{qui:'pote',jour:r.meta.jour,n:r.meta.n,blob});toast('🎥 Nouvelle preuve de '+(E.pote&&E.pote.nom||'ton pote'))}}
+  else if(m.t==='vfin'){const r=recu[m.id];if(!r)return;delete recu[m.id];const blob=new Blob(r.parts,{type:r.meta.type});idbMet('pote:'+r.meta.jour+':'+r.meta.ts,{qui:'pote',jour:r.meta.jour,n:r.meta.n,blob});toast('🎥 Nouvelle preuve de '+(E.pote&&E.pote.nom||'ton partenaire'))}}
 async function envoieVideo(id){const att=JSON.parse(localStorage.getItem('pompes.attente')||'[]');if(!att.includes(id))att.push(id);localStorage.setItem('pompes.attente',JSON.stringify(att));envoieEnAttente()}
 async function envoieEnAttente(){if(!SY.co||!SY.co.open)return;const att=JSON.parse(localStorage.getItem('pompes.attente')||'[]');if(!att.length)return;const tout=new Map(await idbTout());
   for(const id of att.slice()){const v=tout.get(id);if(v){const buf=await v.blob.arrayBuffer();envoie({t:'vid',id,type:v.blob.type,jour:v.jour,n:v.n,ts:id.split(':')[2]});for(let i=0;i<buf.byteLength;i+=65536){envoie({t:'vpart',id,b:buf.slice(i,i+65536)});await new Promise(r=>setTimeout(r,15))}envoie({t:'vfin',id})}
     att.splice(att.indexOf(id),1);localStorage.setItem('pompes.attente',JSON.stringify(att))}}
 /* code d'appairage */
-$('goRelier').onclick=$('goRelier2').onclick=$('etatPote').onclick=()=>{$('relierNote').textContent=E.relie?'Tu es déjà relié à '+(E.pote&&E.pote.nom||'ton pote')+'. Un nouveau code remplace ce lien.':'';$('codeAff').hidden=true;$('dRelier').showModal()};
+$('goRelier').onclick=$('goRelier2').onclick=$('etatPote').onclick=()=>{$('relierNote').textContent=E.relie?'Tu es déjà relié à '+(E.pote&&E.pote.nom||'ton partenaire')+'. Un nouveau code remplace ce lien.':'';$('codeAff').hidden=true;$('dRelier').showModal()};
 $('creerCode').onclick=async()=>{const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);$('codeAff').textContent=code;$('codeAff').hidden=false;$('relierNote').textContent='Connexion…';
   try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}if(SY.tmp)SY.tmp.destroy();const t=new Peer('pompes-code-'+code,{debug:0});SY.tmp=t;
-  t.on('open',()=>$('relierNote').textContent='Donne ce code à ton pote. Garde cette fenêtre ouverte.');
+  t.on('open',()=>$('relierNote').textContent='Donne ce code à ton partenaire et garde cette fenêtre ouverte.');
   t.on('connection',c=>{c.on('data',m=>{if(m&&m.t==='je-suis'){E.relie=m.id;sauve();c.send({t:'je-suis',id:monId()});setTimeout(()=>{t.destroy();SY.tmp=null},800);relieOk()}})});t.on('error',()=>$('relierNote').textContent='Code déjà pris, recommence.')};
 $('rejoindre').onclick=async()=>{const code=$('codeIn').value.replace(/\D/g,'');if(code.length!==6){$('relierNote').textContent='Le code fait 6 chiffres.';return}$('relierNote').textContent='Connexion…';
   try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}const t=new Peer({debug:0});
   t.on('open',()=>{const c=t.connect('pompes-code-'+code);c.on('open',()=>c.send({t:'je-suis',id:monId()}));c.on('data',m=>{if(m&&m.t==='je-suis'){E.relie=m.id;sauve();setTimeout(()=>t.destroy(),800);relieOk()}})});
-  t.on('error',e=>$('relierNote').textContent=e.type==='peer-unavailable'?'Code introuvable : vérifie-le, et que ton pote a gardé sa fenêtre ouverte.':'Erreur de connexion.')};
-function relieOk(){$('dRelier').close();toast('🤝 Reliés ! Vos scores sont maintenant partagés.');if(SY.peer){SY.peer.destroy();SY.peer=null}SY.co=null;enLigne();rendre()}
+  t.on('error',e=>$('relierNote').textContent=e.type==='peer-unavailable'?'Code introuvable : vérifie-le.':'Erreur de connexion.')};
+function relieOk(){$('dRelier').close();toast('Partenaire ajouté');if(SY.peer){SY.peer.destroy();SY.peer=null}SY.co=null;enLigne();rendre()}
 
 /* ================= réglages ================= */
 function remplirReglages(){$('rNom').value=E.moi.nom||'';$('rDebut').value=E.debut;$('rGage').value=E.gage||'';$('rHeure').value=E.heure||'18:30'}
 $('rNom').onchange=e=>{E.moi.nom=e.target.value.trim();sauve();rendre();envoie({t:'etat',e:pub()})};
 $('rDebut').onchange=e=>{if(e.target.value){E.debut=e.target.value;E.gmod=Date.now();sauve();rendre();envoie({t:'etat',e:pub()})}};
-$('rGage').onchange=e=>{E.gage=e.target.value.trim()||'il paie le resto';E.gmod=Date.now();sauve();rendre();envoie({t:'etat',e:pub()})};
+$('rGage').onchange=e=>{E.gage=e.target.value.trim()||'';E.gmod=Date.now();sauve();rendre();envoie({t:'etat',e:pub()})};
 $('rHeure').onchange=e=>{E.heure=e.target.value;sauve()};
 $('goIcs').onclick=()=>{const [h,m]=(E.heure||'18:30').split(':'),d=auj().replace(/-/g,''),u=location.href.split('#')[0];
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Defi Pompes//FR','BEGIN:VEVENT','UID:defi-pompes-'+monId()+'@memoclass','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:🔥 Défi pompes : tes pompes du jour','DESCRIPTION:Ouvre l\'appli : '+u,'URL:'+u,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Tes pompes du jour !','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
