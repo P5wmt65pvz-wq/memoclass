@@ -1,5 +1,5 @@
 /* Défi Pompes : fonctionne hors connexion (fichiers du site seulement) et rappel en arrière-plan quand le téléphone l'autorise. */
-const V = 'pompes-v1';
+const V = 'pompes-v2';
 const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== V && n !== 'pompes-etat').map(n => caches.delete(n))))); self.clients.claim(); });
