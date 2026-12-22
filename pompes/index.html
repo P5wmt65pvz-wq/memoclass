@@ -20,10 +20,11 @@
 @font-face{font-family:"Bricolage Grotesque";src:url(polices/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"Inter";src:url(polices/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#fff7ef;--ink:#2a1a12;--mute:#6f5a4f;--line:#f0e2d6;--card:#fff;--fire:#ff6a1a;--hot:#ff3d5a;--gold:#f5a300;--ok:#14b87a;--pote:#14b87a;--soft:#fff0e3;
-  --ease:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.56,.64,1);--r:26px;--safe-b:env(safe-area-inset-bottom,0px);--ombre:0 1px 0 #f3e4d7,0 14px 34px -18px rgba(120,60,20,.35)}
+  --ease:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.56,.64,1);--ressort:cubic-bezier(.2,1.25,.4,1);--r:26px;--safe-b:env(safe-area-inset-bottom,0px);--ombre:0 1px 0 #f3e4d7,0 14px 34px -18px rgba(120,60,20,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100%}
-body{overflow-x:hidden;padding-bottom:calc(104px + var(--safe-b))}
+body{overflow-x:hidden;padding-bottom:calc(170px + var(--safe-b))}
 body::before{content:"";position:fixed;inset:-20vh -20vw auto;height:70vh;z-index:0;pointer-events:none;background:radial-gradient(50% 50% at 30% 40%,rgba(255,176,102,.45),transparent 70%),radial-gradient(40% 45% at 80% 20%,rgba(255,120,140,.28),transparent 70%)}
 h1,h2,h3,.big{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em;margin:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -97,11 +98,20 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(20px,
 .leg span{display:flex;align-items:center;gap:6px}
 .leg em{width:12px;height:12px;border-radius:4px;display:inline-block}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));z-index:5;display:flex;gap:4px;padding:6px;border-radius:24px;background:rgba(255,255,255,.94);border:1px solid var(--line);box-shadow:0 18px 40px -14px rgba(120,60,20,.45)}
-nav button{min-width:88px;min-height:54px;border-radius:18px;font-size:12px;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .2s,color .2s}
+nav button{position:relative;z-index:1;min-width:76px;min-height:54px;border-radius:18px;font-size:12px;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .25s,transform .15s var(--ease)}
+nav button:active{transform:scale(.94)}
+nav .ind{position:absolute;top:6px;left:6px;height:54px;width:76px;border-radius:18px;background:var(--soft);z-index:0;box-shadow:inset 0 0 0 1px #ffe0c7}
+nav .ind.pret{transition:transform .55s var(--ressort),width .55s var(--ressort)}
+nav button.on span{animation:saute .5s var(--spring)}
 nav button span{font-size:21px;line-height:1}
-nav button.on{background:var(--soft);color:#c2410c}
-.vue{display:none}.vue.on{display:block;animation:in .4s var(--ease)}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
+nav button.on{color:#c2410c}
+.vue:not(.on){content-visibility:hidden}
+.vue.chauffe{content-visibility:visible;visibility:hidden;position:absolute;left:16px;right:16px;top:0;pointer-events:none}
+@supports not (content-visibility:hidden){.vue:not(.on){display:none}}
+.vue.on>*{animation:monte .6s var(--ressort) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes monte{from{opacity:0;transform:translateY(22px) scale(.97)}}
+.saute{animation:saute .5s var(--spring)}
+@keyframes saute{35%{transform:scale(1.16)}}
 label.f{display:block;margin:14px 0 6px;font-weight:700;font-size:14px;color:#5e4638}
 input[type=text],input[type=date],input[type=time]{width:100%;min-height:50px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:#fffaf5;color:var(--ink);font:inherit}
 input[type=radio]{accent-color:var(--fire);width:18px;height:18px}
@@ -201,10 +211,90 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .preuves{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
 .preuves video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
+.preuves>.note{grid-column:1/-1}
 .preuves p{margin:4px 0 0;font-size:12px;color:var(--mute);font-weight:600}
 .apercu{width:100%;max-height:52vh;border-radius:18px;background:#000;display:block;margin:6px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:900px){main{max-width:620px}}
+
+/* amis */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 14px 5px 5px;border-radius:99px;background:#fff;border:2px solid var(--line);font-weight:800;font-size:14px;color:var(--ink);transition:transform .35s var(--spring),background .2s,border-color .2s}
+.chip:active{transform:scale(.95)}
+.chip .mini,.ami-l .mini{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;background:linear-gradient(135deg,#5ee3ad,#14b87a);flex-shrink:0}
+.ami-l .mini.gris{background:linear-gradient(135deg,#cbbab0,#9c877c)}
+.chip[aria-pressed=true]{background:#e9fbf3;border-color:#14b87a}
+.chip .ok{color:#06603f}
+.chip i{width:8px;height:8px;border-radius:50%;background:#d6c6bb}.chip i.on{background:var(--ok)}
+.amis-l{display:grid;gap:8px;margin-top:6px}
+.ami-l{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:16px;background:#fffaf5;border:1px solid var(--line)}
+.ami-l .q{flex:1;min-width:0}.ami-l b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ami-l small{color:var(--mute);font-size:13px}.ami-l .vert{color:#06603f;font-weight:700}
+.ami-l button{min-height:44px;padding:0 12px;border-radius:12px;font-weight:800;font-size:14px;color:#b3360a;flex-shrink:0}
+.h3p{font-size:17px;margin:18px 0 2px}
+.statut{display:grid;gap:8px;margin:8px 0 4px}
+.statut div{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:10px 12px;border-radius:14px;background:#fffaf5;border:1px solid var(--line)}
+.statut span:first-child{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;color:#fff}
+.statut .v{background:#0c8a5a}.statut .x{background:#c2410c}
+.cle{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(20px,6.4vw,28px);letter-spacing:.04em;text-align:center;padding:14px 10px;border-radius:18px;background:var(--soft);color:#9a3412;word-spacing:.15em;user-select:all;-webkit-user-select:all;margin:8px 0 10px}
+.row.trois>*{flex:1 1 100px}
+.bandeau{background:linear-gradient(135deg,#fff 0%,#fff1e2 100%);border-color:#ffd7b3}.bandeau h2{font-size:19px}.bandeau p{margin:6px 0 12px;font-size:15px;color:#5e4638}
+.interr{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:15px;min-height:44px}.interr input{width:22px;height:22px;accent-color:var(--fire)}
+.lien.inline{display:inline;margin:0;padding:0;min-height:0;font-size:inherit}
+.attente{display:flex;gap:8px;justify-content:center;margin:12px 0}.attente i{width:12px;height:12px;border-radius:50%;background:var(--fire);animation:attend 1.2s ease-in-out infinite}.attente i:nth-child(2){animation-delay:.15s}.attente i:nth-child(3){animation-delay:.3s}
+@keyframes attend{40%{transform:translateY(-10px);opacity:.5}}
+/* persos */
+.collec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px 12px 14px;text-align:center;box-shadow:var(--ombre);transition:transform .4s var(--spring),box-shadow .4s var(--ease);animation:monte .6s var(--ressort) both;animation-delay:calc(var(--i,0) * 50ms)}
+.pc .perso{width:96px;height:112px;display:block;margin:0 auto}
+.pc.verrou{background:#fffaf5}.pc.verrou .perso{filter:brightness(0);opacity:.12}
+.pc b{display:block;font-family:"Bricolage Grotesque";font-size:18px;line-height:1.2}
+.pc p{margin:2px 0 10px;font-size:13px;color:var(--mute);min-height:2.6em;line-height:1.3}
+.pc small{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
+.pc .barre{height:10px}.pc .barre i{min-width:10px}
+.pc .choisir{width:100%;min-height:44px}
+.pc .badge{display:inline-block;padding:8px 12px;border-radius:99px;background:#ffe9d6;color:#9a3412;font-weight:800;font-size:13px}
+.pc.moi{border:2px solid #ffb36b;box-shadow:0 0 0 4px #fff0e0,var(--ombre)}
+.pc.moi .perso{animation:respire 3s ease-in-out infinite}
+@keyframes respire{50%{transform:translateY(-4px) scale(1.03)}}
+@media (hover:hover){.pc:hover,.card.bandeau:hover{transform:translateY(-3px)}.btn:hover{filter:brightness(1.04)}.chip:hover{border-color:#ffc79a}}
+#v-persos .collec-t .barre i{transition:width 1s var(--ressort)}
+/* compagnon */
+#compagnon{position:fixed;left:0;bottom:calc(86px + var(--safe-b));z-index:4;width:60px;height:70px;transform:translateX(var(--x,12px));transition:transform var(--dur,2s) linear;pointer-events:none;will-change:transform}
+#compagnon[hidden]{display:none}
+#compagnon .saut{width:60px;height:70px}
+#compagnon.marche .saut{animation:pas .45s ease-in-out infinite}
+@keyframes pas{50%{transform:translateY(-6px)}}
+#coBtn{display:block;width:60px;height:70px;padding:0;pointer-events:auto;border-radius:20px;transition:transform .25s var(--ease)}
+#compagnon.gauche #coBtn{transform:scaleX(-1)}
+#coSvg,#coSvg svg{display:block;width:100%;height:100%}
+.bulle{position:absolute;bottom:calc(100% + 6px);left:0;max-width:min(240px,calc(100vw - 32px));width:max-content;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px -10px rgba(120,60,20,.45);padding:8px 12px;border-radius:16px 16px 16px 4px;font-weight:700;font-size:14px;color:var(--ink);opacity:0;transform:translateY(6px) scale(.7);transform-origin:0 100%;transition:opacity .2s,transform .4s var(--spring);pointer-events:none}
+.bulle.droite{left:auto;right:0;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
+.bulle.on{opacity:1;transform:none}
+/* coach pendant la séance (hors vidéo) */
+#seance .coach{display:flex;align-items:flex-end;gap:8px;max-width:520px;margin:0 auto 10px;width:100%}
+#seance .coach .cp{width:70px;height:82px;flex-shrink:0;animation:respire 1.6s ease-in-out infinite}
+#seance .coach .cp svg{width:100%;height:100%;display:block}
+#seance .coach .cb{background:#fff;color:var(--ink);font-weight:800;font-size:16px;padding:9px 14px;border-radius:16px 16px 16px 4px;margin-bottom:26px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+#seance.toucher .coach{margin-bottom:16px}
+/* guide */
+#dGuide{text-align:center}
+.gcorps.entre{animation:monte .5s var(--ressort)}
+.gperso{width:140px;height:160px;margin:0 auto 4px}.gperso svg{width:100%;height:100%;display:block;animation:respire 2.6s ease-in-out infinite}
+#dGuide h3{font-size:25px}
+#dGuide .note{font-size:16px;color:#4a3328;max-width:400px;margin:8px auto 0;min-height:4.5em}
+.points{display:flex;gap:6px;justify-content:center;margin:16px 0}.points i{width:8px;height:8px;border-radius:99px;background:#f0d9c6;transition:width .4s var(--ressort),background .3s}.points i.on{width:26px;background:var(--fire)}
+.gbtn{display:flex;gap:10px}.gbtn>*{flex:1}
+.gbtn [hidden]{display:none}
+/* nouveau perso */
+.nouveau{position:relative;width:180px;height:190px;margin:0 auto}
+.nouveau .rayons{position:absolute;inset:-20px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,180,80,.35) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:tourne 8s linear infinite}
+@keyframes tourne{to{transform:rotate(1turn)}}
+#pNouv{position:relative;width:150px;height:170px;margin:0 auto;animation:arrive .8s var(--spring) both}#pNouv svg{width:100%;height:100%}
+@keyframes arrive{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+.eyebrow{text-align:center;font-weight:800;color:#c2410c;margin:4px 0 0;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+dialog[open]{animation:fen .45s var(--ressort)}
+@keyframes fen{from{opacity:0;transform:translateY(24px) scale(.96)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -215,7 +305,7 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
   <h1 class="sr">Défi pompes à deux</h1>
   <div class="top">
     <div class="logo"><img src="icone-192.png" alt=""><div><b id="salut">Salut 👋</b><small>Défi pompes à deux</small></div></div>
-    <button type="button" class="pill" id="etatPote" aria-label="Partenaire"><i></i><span>Pas relié</span></button>
+    <button type="button" class="pill" id="etatPote" aria-label="Inviter un ami"><i></i><span>Inviter</span></button>
   </div>
 
   <section class="vue on" id="v-accueil">
@@ -233,11 +323,12 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
     </div>
 
     <div class="card">
-      <h2 class="duo-t">Vous deux aujourd'hui</h2>
+      <h2 class="duo-t" id="duoT">Vous deux aujourd'hui</h2>
+      <div class="chips" id="amisChips" role="group" aria-label="Choisir l'ami à comparer" hidden></div>
       <div class="duo">
         <div class="joueur" id="jMoi"><span class="live">EN DIRECT</span><div class="ava" id="avaMoi">?</div><div class="nom" id="nomMoi">Moi</div><div class="c" id="cMoi">0<small>/1</small></div><div class="serie" id="sMoi">🔥 0 jour</div><div class="etat" id="eMoi"></div></div>
         <div class="vs">VS</div>
-        <div class="joueur" id="jPote"><span class="live">EN DIRECT</span><div class="ava" id="avaPote">+</div><div class="nom" id="nomPote">Partenaire</div><div class="c" id="cPote">–</div><div class="serie" id="sPote"></div><div class="etat" id="ePote">Pas encore relié</div></div>
+        <div class="joueur" id="jPote"><span class="live">EN DIRECT</span><div class="ava" id="avaPote">+</div><div class="nom" id="nomPote">Ton ami</div><div class="c" id="cPote">–</div><div class="serie" id="sPote"></div><div class="etat" id="ePote">Pas encore d'ami</div></div>
       </div>
       <p class="encourage" id="encourage"></p>
       <div class="alerte" id="alerte"></div>
@@ -245,9 +336,16 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
       <button type="button" class="btn feu petit" id="relance" hidden></button>
       <div class="acts" id="relierBox"><button type="button" class="btn sec petit" id="goRelier">➕ Inviter quelqu'un à faire le défi avec toi</button></div>
     </div>
+    <div class="card bandeau" id="conseilEcran" hidden>
+      <h2>📲 Garde tout, pour toujours</h2>
+      <p id="conseilTxt"></p>
+      <div class="row"><button type="button" class="btn feu petit" id="conseilVoir">Ajouter à l'écran d'accueil</button><button type="button" class="btn sec petit" id="conseilPlus">Plus tard</button></div>
+    </div>
+
   </section>
 
   <section class="vue" id="v-progres">
+    <div class="chips" id="amisChipsS" role="group" aria-label="Choisir l'ami à comparer" hidden></div>
     <div class="card duelc">
       <div class="duel" id="duel"></div>
     </div>
@@ -282,13 +380,23 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
       <h2>Calendrier</h2>
       <p class="sous">Chaque case est un jour du défi.</p>
       <div class="cal" id="cal"></div>
-      <div class="leg"><span><em style="background:linear-gradient(135deg,#ff9a3d,#ff5a1f)"></em>moi : fait</span><span><em style="background:var(--pote);border-radius:50%;width:8px;height:8px"></em>partenaire : fait</span><span><em style="outline:2px dashed #ffc2cc;outline-offset:-2px"></em>manqué</span></div>
+      <div class="leg"><span><em style="background:linear-gradient(135deg,#ff9a3d,#ff5a1f)"></em>moi : fait</span><span><em style="background:var(--pote);border-radius:50%;width:8px;height:8px"></em>ami : fait</span><span><em style="outline:2px dashed #ffc2cc;outline-offset:-2px"></em>manqué</span></div>
     </div>
     <div class="card">
       <h2>Preuves vidéo</h2>
       <p class="sous">Les vidéos de vos séances. Elles restent sur vos téléphones et ne passent par aucun serveur.</p>
       <div class="preuves" id="preuves"></div>
     </div>
+  </section>
+
+  <section class="vue" id="v-persos">
+    <div class="card collec-t">
+      <h2>Ta collection</h2>
+      <p class="sous">Chaque exploit débloque un perso. Touche « Choisir » pour qu'il te suive partout et t'encourage pendant tes pompes.</p>
+      <div class="barre" role="img" aria-label="Persos débloqués"><i id="collecBar"></i></div>
+      <p class="note"><b id="collecN"></b> débloqués</p>
+    </div>
+    <div class="collec" id="collec"></div>
   </section>
 
   <section class="vue" id="v-reglages">
@@ -305,9 +413,31 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
         <button type="button" class="btn sec petit" id="goIcs">📅 Ajouter le rappel quotidien à mon agenda</button>
         <button type="button" class="btn sec petit" id="goNotif">🔔 Activer les notifications</button>
         <button type="button" class="btn sec petit" id="goInstall">📲 Installer l'appli sur l'écran d'accueil</button>
-        <button type="button" class="btn sec petit" id="goRelier2">Changer de partenaire</button>
+        <button type="button" class="btn sec petit" id="goGuide">🔥 Revoir le guide</button>
       </div>
       <p class="note" id="notifNote"></p>
+      <label class="interr"><input type="checkbox" id="rCompagnon"> Mon perso se balade à l'écran</label>
+    </div>
+    <div class="card" id="amisCard">
+      <h2>Mes amis</h2>
+      <p class="sous">Reliés une fois pour toutes : vos applis se retrouvent toutes seules dès qu'elles sont ouvertes.</p>
+      <div class="amis-l" id="amisL"></div>
+      <div class="acts"><button type="button" class="btn sec petit" id="goRelier2">➕ Ajouter un ami</button></div>
+      <div id="retiresBox" hidden><h3 class="h3p">Amis retirés</h3><p class="sous">Leur historique est gardé. Rajoute-les quand tu veux, sans code.</p><div class="amis-l" id="retiresL"></div></div>
+    </div>
+    <div class="card" id="donneesCard">
+      <h2>Mes données en sécurité</h2>
+      <p class="sous">Tout reste sur ton téléphone, et chaque ami en garde une copie.</p>
+      <div class="statut" id="statut"></div>
+      <div class="acts" id="goInstall2Box"><button type="button" class="btn feu petit" id="goInstall2">📲 Ajouter l'appli à l'écran d'accueil</button></div>
+      <h3 class="h3p">Ta clé de récupération</h3>
+      <p class="sous">Garde-la précieusement. Si tu perds ton téléphone ou vides le navigateur, elle permet de tout récupérer auprès d'un de tes amis.</p>
+      <div class="cle" id="cleTxt"></div>
+      <div class="row trois"><button type="button" class="btn sec petit" id="cleEnvoyer">📤 Me l'envoyer</button><button type="button" class="btn sec petit" id="cleEnreg">💾 Enregistrer</button><button type="button" class="btn sec petit" id="cleCopier">📋 Copier</button></div>
+      <h3 class="h3p">Sauvegarde dans un fichier</h3>
+      <p class="sous">Un fichier avec toutes tes pompes, tes amis et tes vidéos, à garder où tu veux (Drive, iCloud, clé USB).</p>
+      <div class="row"><button type="button" class="btn sec petit" id="fSauve">💾 Sauvegarder</button><button type="button" class="btn sec petit" id="fCharge">📂 Restaurer</button></div>
+      <div class="acts"><button type="button" class="btn sec petit" id="goRecup2">🔑 Récupérer mes données avec ma clé</button></div>
     </div>
     <div class="card">
       <h2>Comment ça marche</h2>
@@ -318,10 +448,14 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
   </section>
 </main>
 
+<div id="compagnon" hidden><div class="saut"><button type="button" id="coBtn" class="sens"><span id="coSvg"></span></button></div><div class="bulle" id="coBulle" role="status"></div></div>
+
 <nav aria-label="Navigation">
-  <button type="button" class="on" data-v="accueil"><span>🔥</span>Aujourd'hui</button>
-  <button type="button" data-v="progres"><span>📊</span>Stats</button>
-  <button type="button" data-v="reglages"><span>⚙️</span>Réglages</button>
+  <span class="ind" id="navInd" aria-hidden="true"></span>
+  <button type="button" class="on" data-v="accueil" aria-current="page"><span aria-hidden="true">🔥</span>Aujourd'hui</button>
+  <button type="button" data-v="progres"><span aria-hidden="true">📊</span>Stats</button>
+  <button type="button" data-v="persos"><span aria-hidden="true">🧸</span>Persos</button>
+  <button type="button" data-v="reglages"><span aria-hidden="true">⚙️</span>Réglages</button>
 </nav>
 
 <div id="seance" aria-live="polite">
@@ -331,15 +465,16 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
     <div class="haut" style="justify-content:flex-start"><button type="button" class="btn sec petit" id="stop" aria-label="Annuler">✕</button><span class="rec" id="recTag" hidden><i></i>REC</span><span class="pote" id="poteLive"></span></div>
     <div class="compte"><div class="n" id="sN">0</div><div class="reste" id="sReste"></div></div>
     <div>
+      <div class="coach" id="coach" aria-hidden="true"><div class="cp" id="coachP"></div><div class="cb" id="coachB"></div></div>
       <div class="conseil" id="conseil">Préparation de la caméra…</div>
       <div class="bas"><button type="button" class="btn sec" id="moins">− 1</button><button type="button" class="btn feu" id="fin">Terminer</button></div>
     </div>
   </div>
 </div>
 
-<dialog id="dRelier" aria-label="Ajouter un partenaire">
-  <h3>Ajouter un partenaire</h3>
-  <p class="note">Une seule fois : l'un crée un code, l'autre le tape. Ensuite vos deux applis se retrouvent toutes seules.</p>
+<dialog id="dRelier" aria-label="Ajouter un ami">
+  <h3>Ajouter un ami</h3>
+  <p class="note">Une seule fois : l'un crée un code, l'autre le tape. Ensuite vos applis se retrouvent toutes seules, et chacun garde une copie des pompes de l'autre.</p>
   <div class="acts"><button type="button" class="btn feu petit" id="creerCode">Créer un code</button></div>
   <div class="code" id="codeAff" hidden></div>
   <label class="f" for="codeIn">Ou saisis son code</label>
@@ -366,10 +501,41 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
   <p class="note" style="text-align:center;font-size:13px">Écoute ton corps : arrête en cas de douleur, et demande l’avis d’un médecin en cas de doute. Tout reste sur ton téléphone. <a href="mentions-legales.html">En savoir plus</a></p>
   <label class="f" for="bNom">Ton prénom</label><input type="text" id="bNom" maxlength="20" autocomplete="given-name">
   <label class="f">Quand commencer ?</label>
-  <div class="row"><label class="btn sec petit"><input type="radio" name="bq" id="bAuj" checked> Aujourd'hui</label><label class="btn sec petit"><input type="radio" name="bq" id="bJan"> Le 1er janvier</label></div>
+  <div class="row"><label class="btn sec petit"><input type="radio" name="bq" id="bAuj" checked> Aujourd'hui</label><label class="btn sec petit" id="bJanL"><input type="radio" name="bq" id="bJan"> Le 1er janvier</label></div>
   <input type="hidden" id="bDebut">
   <div class="acts"><button type="button" class="btn feu" id="bGo">🔥 C'est parti</button></div>
+  <button type="button" class="lien" id="goRecup">Tu as déjà commencé sur un autre téléphone ? Récupérer mes données</button>
 </dialog>
+<dialog id="dRecup" aria-label="Récupérer mes données">
+  <h3>Récupérer mes données</h3>
+  <div id="recupForm">
+    <p class="note">Tape ta clé de récupération (elle est dans Réglages, sur ton ancien téléphone, ou dans le message que tu t'es envoyé).</p>
+    <label class="f" for="recupIn">Ta clé</label><input type="text" id="recupIn" inputmode="numeric" autocomplete="off" placeholder="1234 5678 9012 3456 7890">
+    <div class="acts"><button type="button" class="btn feu petit" id="recupGo">🔑 Récupérer</button></div>
+    <p class="note" id="recupNote" role="status"></p>
+    <p class="note">Tu as un fichier de sauvegarde ? <button type="button" class="lien inline" id="fCharge2">Restaurer un fichier</button></p>
+  </div>
+  <div id="recupAtt" hidden>
+    <div class="attente" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="note" id="recupEtat" role="status"></p>
+    <div class="acts"><button type="button" class="btn sec petit" id="recupStop">Annuler</button></div>
+  </div>
+  <div class="acts"><button type="button" class="btn sec petit" data-close>Fermer</button></div>
+</dialog>
+<dialog id="dGuide" aria-label="Guide de départ">
+  <div id="gCorps" class="gcorps"><div class="gperso" id="gPerso"></div><h3 id="gTitre"></h3><p class="note" id="gTxt"></p></div>
+  <div class="points" id="gPoints" role="img"></div>
+  <div class="gbtn"><button type="button" class="btn sec petit" id="gPrec">Retour</button><button type="button" class="btn feu petit" id="gSuiv">Suivant</button></div>
+  <button type="button" class="lien" id="gPasser">Passer le guide</button>
+</dialog>
+<dialog id="dPerso" aria-label="Nouveau perso débloqué">
+  <div class="nouveau"><div class="rayons" aria-hidden="true"></div><div id="pNouv"></div></div>
+  <p class="eyebrow">Nouveau perso débloqué !</p>
+  <h3 id="pNom" style="text-align:center"></h3>
+  <p class="note" id="pDesc" style="text-align:center"></p>
+  <div class="acts"><button type="button" class="btn feu petit" id="pChoisir">En faire mon compagnon</button><button type="button" class="btn sec petit" data-close>Plus tard</button></div>
+</dialog>
+<input type="file" id="fIn" accept="application/json,.json" hidden>
 <dialog id="dVideo" aria-label="Ta vidéo">
   <h3 id="vTitre">Ta vidéo</h3>
   <video class="apercu" id="vApercu" controls playsinline></video>
@@ -377,6 +543,7 @@ ol.etapes{padding-left:22px}ol.etapes li{margin:8px 0}
 </dialog>
 <div class="toast" id="toast"></div>
 
+<script src="persos.js"></script>
 <script>
 'use strict';
 /* ================= données ================= */
@@ -386,69 +553,110 @@ const jourISO=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneO
 const auj=()=>jourISO(new Date());
 const nbJ=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 function charge(){try{return JSON.parse(localStorage.getItem(K))||null}catch(e){return null}}
-let E=charge()||{moi:{nom:'',jours:{}},pote:null,debut:auj(),gage:'',heure:'18:30',id:null,relie:null};
-E.moi.jours=E.moi.jours||{};if(E.gage==='il paie le resto')E.gage='';
-function sauve(){E.moi.mod=Date.now();try{localStorage.setItem(K,JSON.stringify(E))}catch(e){};pourSW();}
-const numJour=(d=auj())=>nbJ(E.debut,d)+1;
-const cible=(d=auj())=>Math.max(0,numJour(d));
+let E=charge()||{moi:{nom:'',jours:{}},debut:auj(),gage:'',heure:'18:30',id:null};
+E.moi.jours=E.moi.jours||{};E.moi.persos=E.moi.persos||{};if(E.gage==='il paie le resto')E.gage='';
+/* v3 : plusieurs amis (E.amis), chacun garde une copie complète de l'autre. Migration de l'ancien E.pote / E.relie sans rien perdre. */
+(function migre(){if(E.v>=3){E.amis=E.amis||{};return}
+  try{const brut=localStorage.getItem(K);if(brut&&!localStorage.getItem('pompes.etat.v2'))localStorage.setItem('pompes.etat.v2',brut)}catch(e){}
+  E.amis=E.amis||{};
+  if(E.relie){const P=E.pote||{},a=E.amis[E.relie]={id:E.relie,nom:P.nom||'',vu:P.vu||0,ajoute:Date.now(),archive:0,att:[],
+      e:{nom:P.nom||'',jours:P.jours||{},mod:P.mod||0,debut:E.debut}};
+    try{const att=JSON.parse(localStorage.getItem('pompes.attente')||'[]');if(Array.isArray(att))a.att=att}catch(e){}
+    E.choix=E.relie;E.ancien=E.relie}
+  delete E.pote;delete E.relie;E.v=3;
+  if(E.moi.nom)E.guideVu=E.guideVu||1; // ancien joueur : pas de guide imposé (il peut le revoir dans Réglages)
+})();
+function ecrit(){try{localStorage.setItem(K,JSON.stringify(E));return true}catch(e){toast('Stockage plein : sauvegarde dans un fichier depuis Réglages');return false}}
+function sauve(){E.moi.mod=Date.now();ecrit();pourSW();}
+const debOf=j=>(j&&j.debut)||E.debut;
+const numJour=(d=auj(),deb=E.debut)=>nbJ(deb,d)+1;
+const cible=(d=auj(),deb=E.debut)=>Math.max(0,numJour(d,deb));
 const fait=(j,d=auj())=>(j&&j.jours&&j.jours[d])||0;
-function serie(j){if(!j)return 0;let n=0,d=new Date(auj()+'T12:00');if(fait(j,auj())<cible())d.setDate(d.getDate()-1);
-  for(;;){const k=jourISO(d);if(nbJ(E.debut,k)<0)break;if(fait(j,k)>=cible(k)&&cible(k)>0){n++;d.setDate(d.getDate()-1)}else break}return n}
-function premierRate(j){if(!j)return null;for(let k=new Date(E.debut+'T12:00');jourISO(k)<auj();k.setDate(k.getDate()+1)){const s=jourISO(k);if(fait(j,s)<cible(s))return s}return null}
+const moiP=()=>({nom:E.moi.nom||'Moi',jours:E.moi.jours,debut:E.debut});
+const amiP=a=>a?{nom:(a.e&&a.e.nom)||a.nom||'Ami',jours:(a.e&&a.e.jours)||{},debut:(a.e&&a.e.debut)||E.debut}:null;
+const amisActifs=()=>Object.values(E.amis).filter(a=>!a.archive).sort((x,y)=>(x.ajoute||0)-(y.ajoute||0));
+const amisRetires=()=>Object.values(E.amis).filter(a=>a.archive);
+function amiChoisi(){const l=amisActifs();return l.find(a=>a.id===E.choix)||l[0]||null}
+function serie(j){if(!j)return 0;const db=debOf(j);let n=0,d=new Date(auj()+'T12:00');if(fait(j,auj())<cible(auj(),db))d.setDate(d.getDate()-1);
+  for(;;){const k=jourISO(d);if(nbJ(db,k)<0)break;if(fait(j,k)>=cible(k,db)&&cible(k,db)>0){n++;d.setDate(d.getDate()-1)}else break}return n}
+function premierRate(j){if(!j)return null;const db=debOf(j);for(let k=new Date(db+'T12:00');jourISO(k)<auj();k.setDate(k.getDate()+1)){const s=jourISO(k);if(fait(j,s)<cible(s,db))return s}return null}
 function total(j){return j?Object.values(j.jours||{}).reduce((a,b)=>a+b,0):0}
 const pl=(n,m)=>n+' '+m+(n>1?'s':'');
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 
 /* ================= affichage ================= */
+function ini(n){return (String(n||'?').trim()[0]||'?').toUpperCase()}
+const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function puces(box,quand){const l=amisActifs(),ch=amiChoisi();box.hidden=l.length<2;if(l.length<2){box.innerHTML='';return}
+  box.innerHTML=l.map(a=>{const P=amiP(a),ok=fait(P)>=cible(auj(),P.debut)&&cible(auj(),P.debut)>0;return '<button type="button" class="chip" data-id="'+esc(a.id)+'" aria-pressed="'+(a===ch)+'"><span class="mini" aria-hidden="true">'+esc(ini(P.nom))+'</span>'+esc(P.nom)+(ok?' <span class="ok">✓</span>':'')+'<i class="'+(connecte(a.id)?'on':'')+'" aria-hidden="true"></i></button>'}).join('');
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{E.choix=b.dataset.id;ecrit();rendre();quand&&quand()})}
+let dejaRendu=0,PRET={stats:0,persos:''};
+const inactif=window.requestIdleCallback||(f=>setTimeout(f,200));
+function plusTard(){PRET.stats=0;clearTimeout(plusTard.t);plusTard.t=setTimeout(()=>inactif(()=>{if(!PRET.stats)rendreProgres();const g=sigPersos();if(PRET.persos!==g)rendrePersos()},{timeout:2000}),300)}
 function rendre(){
   const n=numJour(),c=cible(),f=fait(E.moi);
   $('jourTxt').textContent=n<1?'Le défi commence dans '+pl(1-n,'jour'):'Jour '+n+' · '+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  $('faitN').textContent=f;$('cibleTxt').textContent=c?'sur '+pl(c,'pompe'):'pas encore commencé';
+  compteur($('faitN'),f);$('cibleTxt').textContent=c?'sur '+pl(c,'pompe'):'pas encore commencé';
   const p=c?Math.min(1,f/c):0;$('ringFg').style.strokeDashoffset=527.79*(1-p);
   $('ringLbl').setAttribute('aria-label',f+' pompes faites sur '+c);
   $('hero').classList.toggle('fini',c>0&&f>=c);
   $('nomMoi').textContent=E.moi.nom||'Moi';
-  $('cMoi').innerHTML=f+'<small>/'+c+'</small>';$('sMoi').textContent='🔥 '+pl(serie(E.moi),'jour');
+  majTxt($('cMoi'),f+'<small>/'+c+'</small>');$('sMoi').textContent='🔥 '+pl(serie(E.moi),'jour');
   $('jMoi').classList.toggle('ok',c>0&&f>=c);$('eMoi').textContent=c>0&&f>=c?'✓ fait':'à faire';
-  const P=E.pote;
-  if(P){$('nomPote').textContent=P.nom||'Partenaire';const fp=fait(P);$('cPote').innerHTML=fp+'<small>/'+c+'</small>';$('sPote').textContent='🔥 '+pl(serie(P),'jour');
-    $('jPote').classList.toggle('ok',c>0&&fp>=c);$('ePote').textContent=c>0&&fp>=c?'✓ fait':(SY.co?'à faire':'vu '+depuis(P.vu));}
-  $('relierBox').hidden=!!E.relie;
+  const A=amiChoisi(),P=amiP(A),cp=P?cible(auj(),P.debut):0,L=A&&SY.live[A.id];
+  puces($('amisChips'));
+  $('duoT').textContent=amisActifs().length>1?'Avec tes amis aujourd\u2019hui':A?'Vous deux aujourd\u2019hui':'Le défi à plusieurs';
+  $('jPote').classList.toggle('direct',!!(L&&L.on));
+  if(P){$('nomPote').textContent=P.nom;const fp=fait(P);majTxt($('cPote'),L&&L.on?L.n+'<small>/'+L.c+'</small>':fp+'<small>/'+cp+'</small>');$('sPote').textContent='🔥 '+pl(serie(P),'jour');
+    $('jPote').classList.toggle('ok',cp>0&&fp>=cp);$('ePote').textContent=cp>0&&fp>=cp?'✓ fait':(connecte(A.id)?'à faire':'vu '+depuis(A.vu));}
+  else{$('nomPote').textContent='Ton ami';$('cPote').textContent='–';$('sPote').textContent='';$('ePote').textContent='Pas encore d\u2019ami';$('jPote').classList.remove('ok')}
+  $('avaPote').textContent=P?ini(P.nom):'+';
+  $('goRelier').innerHTML=A?'➕ Ajouter un autre ami':'➕ Inviter quelqu\u2019un à faire le défi avec toi';
   $('gageTxt').textContent=E.gage||'';$('gageBox').hidden=!E.gage;
-  const rm=premierRate(E.moi),rp=premierRate(P);let a='';
+  const rm=premierRate(moiP()),rp=premierRate(P);let a='';
   if(rm&&(!rp||rm<=rp))a='Jour '+numJour(rm)+' manqué.'+(E.gage?' Gage : '+E.gage+'.':'');
-  else if(rp)a=(P.nom||'Partenaire')+' a manqué le jour '+numJour(rp)+'.';
+  else if(rp)a=P.nom+' a manqué son jour '+numJour(rp,P.debut)+'.';
   $('alerte').textContent=a;$('alerte').classList.toggle('on',!!a);
   feuForce=c?0.45+0.55*p:0.5;
   const nm=E.moi.nom||'',sm=serie(E.moi),h=new Date().getHours();$('salut').textContent=(h<18?'Salut':'Bonsoir')+(nm?' '+nm:'')+' 👋';
-  $('avaMoi').textContent=(nm[0]||'?').toUpperCase();$('avaPote').textContent=P&&P.nom?P.nom[0].toUpperCase():'+';
+  $('avaMoi').textContent=ini(nm);
   $('streak').textContent=sm?'🔥 '+pl(sm,'jour')+' d\u2019affilée':'🔥 Lance ta série aujourd\u2019hui';
   $('heroMsg').textContent=c<1?'Le défi n\u2019a pas encore commencé. Prépare-toi !':f>=c?'':f>0?'Plus que '+pl(c-f,'pompe')+'. Tu peux les faire en plusieurs fois dans la journée.':'Aujourd\u2019hui, c\u2019est '+pl(c,'pompe')+'. Une de plus qu\u2019hier, tu y es presque habitué.';
-  const fp=P?fait(P):0,np=P&&P.nom||'Ton partenaire';
-  const rl=$('relance');rl.hidden=!E.relie||c<1||(f>=c&&fp>=c);rl.textContent=fp>=c?'💪 Dire à '+np+' que je m\u2019y mets':f>=c?'👋 Relancer '+np:'👋 Proposer à '+np+' de les faire ensemble';
-  $('encourage').textContent=!E.relie?'Le défi est plus facile à deux : chacun voit les pompes de l\u2019autre, jour après jour.':(f>=c&&fp>=c)?'Vous avez tous les deux fini. Belle journée, à demain !':fp>=c?np+' a déjà fini ses pompes. À toi de jouer !':f>=c?'Tu as fini. '+np+' doit encore faire les siennes.':'Aucun de vous deux n\u2019a encore fini. Qui commence ?';
-  rendreProgres();
+  const fp=P?fait(P):0,np=P?P.nom:'Ton ami',pf=P&&cp>0&&fp>=cp;
+  const rl=$('relance');rl.hidden=!A||c<1||(f>=c&&pf);rl.textContent=pf?'💪 Dire à '+np+' que je m\u2019y mets':f>=c?'👋 Relancer '+np:'👋 Proposer à '+np+' de les faire ensemble';
+  $('encourage').textContent=!A?'Le défi est plus facile à plusieurs : chacun voit les pompes des autres, jour après jour.':(f>=c&&pf)?'Vous avez tous les deux fini. Belle journée, à demain !':pf?np+' a déjà fini ses pompes. À toi de jouer !':f>=c?'Tu as fini. '+np+' doit encore faire les siennes.':'Aucun de vous deux n\u2019a encore fini. Qui commence ?';
+  conseilEcran();
+  if($('v-progres').classList.contains('on'))rendreProgres();else plusTard();
+  if(dejaRendu)verifiePersos();dejaRendu=1;
 }
+/* chiffres qui défilent (ressort) quand ils changent */
+function compteur(el,n){const av=+(el.dataset.v||0);el.dataset.v=n;if(calme||av===n||!dejaRendu&&!n){el.textContent=n;return}
+  const t0=performance.now(),d=Math.min(900,300+Math.abs(n-av)*40);const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(av+(n-av)*e);if(k<1)requestAnimationFrame(f);else saute(el)};requestAnimationFrame(f)}
+function saute(el){if(calme)return;el.classList.remove('saute');void el.offsetWidth;el.classList.add('saute')}
+function majTxt(el,h){if(el.innerHTML===h)return;el.innerHTML=h;if(dejaRendu)saute(el)}
 function depuis(t){if(!t)return 'jamais';const m=Math.round((Date.now()-t)/6e4);return m<2?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'}
-function joursEcoules(){return Math.max(0,Math.min(365,numJour()))}
-function reussis(j){let n=0;for(let i=0;i<joursEcoules();i++){const k=dateJ(i);if(fait(j,k)>=cible(k))n++}return n}
-function dateJ(i){const d=new Date(E.debut+'T12:00');d.setDate(d.getDate()+i);return jourISO(d)}
-function meilleure(j){let b=0,c=0;for(let i=0;i<joursEcoules();i++){const k=dateJ(i);if(fait(j,k)>=cible(k)){c++;b=Math.max(b,c)}else if(k<auj())c=0}return b}
+function joursEcoules(deb=E.debut){return Math.max(0,Math.min(365,numJour(auj(),deb)))}
+function dateJ(i,deb=E.debut){const d=new Date(deb+'T12:00');d.setDate(d.getDate()+i);return jourISO(d)}
+function reussis(j){const db=debOf(j);let n=0;for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fait(j,k)>=cible(k,db))n++}return n}
+function meilleure(j){const db=debOf(j);let b=0,c=0;for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(fait(j,k)>=cible(k,db)){c++;b=Math.max(b,c)}else if(k<auj())c=0}return b}
 function semaine(j,dec){let t=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i-7*dec);t+=fait(j,jourISO(d))}return t}
-function stats(j){const jo=joursEcoules(),r=reussis(j),tot=total(j);return {tot,auj:fait(j),serie:serie(j),best:meilleure(j),rec:Math.max(0,...Object.values(j.jours||{})),reussis:r,taux:jo?Math.round(r*100/jo):0,moy:jo?Math.round(tot/jo):0,sem:semaine(j,0),semP:semaine(j,1)}}
+function stats(j){const jo=joursEcoules(debOf(j)),r=reussis(j),tot=total(j);return {tot,auj:fait(j),serie:serie(j),best:meilleure(j),rec:Math.max(0,...Object.values(j.jours||{})),reussis:r,taux:jo?Math.round(r*100/jo):0,moy:jo?Math.round(tot/jo):0,sem:semaine(j,0),semP:semaine(j,1)}}
 function animNombre(el,n){const fr=x=>Math.round(x).toLocaleString('fr-FR');if(calme){el.textContent=fr(n);return}const t0=performance.now(),d=900;
   const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fr(n*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function lisse(p){if(p.length<3)return 'M'+p.map(q=>q.join(',')).join('L');let d='M'+p[0].join(',');for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
   d+='C'+(b[0]+(c[0]-a[0])/6).toFixed(1)+','+(b[1]+(c[1]-a[1])/6).toFixed(1)+' '+(c[0]-(e[0]-b[0])/6).toFixed(1)+','+(c[1]-(e[1]-b[1])/6).toFixed(1)+' '+c[0].toFixed(1)+','+c[1].toFixed(1)}return d}
-function lancerAnim(){const v=$('v-progres');v.classList.remove('go');void v.offsetWidth;requestAnimationFrame(()=>{v.classList.add('go');v.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');v.querySelectorAll('[data-n]').forEach(e=>animNombre(e,+e.dataset.n));v.querySelectorAll('.trait').forEach(p=>{const l=p.getTotalLength();p.style.setProperty('--len',l)})})}
-function rendreProgres(){
-  const fr=n=>n.toLocaleString('fr-FR'),M=stats(E.moi),P=E.pote?stats(E.pote):null,nm=E.moi.nom||'Moi',np=E.pote&&E.pote.nom||'Partenaire',esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function longueurs(){$('v-progres').querySelectorAll('.trait').forEach(p=>{try{p.style.setProperty('--len',p.getTotalLength())}catch(e){}})}
+function lancerAnim(){const v=$('v-progres'),raf=requestAnimationFrame;raf(()=>raf(()=>{v.querySelectorAll('[data-n]').forEach(e=>animNombre(e,+e.dataset.n));v.querySelector('.duelc').querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
+  raf(()=>{v.classList.add('go');raf(()=>raf(()=>v.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')))})}))}
+function rangeAnim(){const v=$('v-progres');if(v.classList.contains('on'))return;v.classList.remove('go');v.querySelectorAll('[data-w]').forEach(e=>e.style.width='');v.querySelectorAll('[data-n]').forEach(e=>e.textContent='0')}
+function rendreProgres(){PRET.stats=1;
+  const fr=n=>n.toLocaleString('fr-FR'),MJ=moiP(),PJ=amiP(amiChoisi()),M=stats(MJ),P=PJ?stats(PJ):null,nm=E.moi.nom||'Moi',np=PJ?PJ.nom:'Ton ami';puces($('amisChipsS'),lancerAnim);
   const iM=(nm[0]||'?').toUpperCase(),iP=(np[0]||'+').toUpperCase(),v=$('v-progres');v.classList.remove('go');
   /* duel */
   const tt=M.tot+(P?P.tot:0)||1;
   $('duel').innerHTML='<div class="face"><div class="p1"><div class="ava">'+esc(iM)+'</div><div class="nm">'+esc(nm)+'</div><div class="gros" data-n="'+M.tot+'">0</div><div class="u">pompes</div></div><div class="vs">VS</div><div class="p2"><div class="ava">'+(P?esc(iP):'+')+'</div><div class="nm">'+(P?esc(np):'Personne')+'</div><div class="gros" data-n="'+(P?P.tot:0)+'">'+(P?'0':'–')+'</div><div class="u">pompes</div></div></div>'+
     '<div class="split"><i data-w="'+(P?M.tot*100/tt:100)+'"></i>'+(P?'<i data-w="'+P.tot*100/tt+'"></i>':'')+'</div><div class="verdict"></div>';
-  $('duel').querySelector('.verdict').textContent=!P?'Invite quelqu\u2019un depuis l\u2019accueil pour comparer vos chiffres.':M.tot===P.tot?'Égalité parfaite ! '+fr(M.tot+P.tot)+' pompes à vous deux.':(M.tot>P.tot?nm:np)+' a '+pl(Math.abs(M.tot-P.tot),'pompe')+' d\u2019avance. '+fr(M.tot+P.tot)+' pompes à vous deux.';
+  $('duel').querySelector('.verdict').textContent=!P?'Invite un ami depuis l\u2019accueil pour comparer vos chiffres.':M.tot===P.tot?'Égalité parfaite ! '+fr(M.tot+P.tot)+' pompes à vous deux.':(M.tot>P.tot?nm:np)+' a '+pl(Math.abs(M.tot-P.tot),'pompe')+' d\u2019avance. '+fr(M.tot+P.tot)+' pompes à vous deux.';
   /* faits marquants */
   const F=[];const dS=M.sem-M.semP;
   F.push(['📅','Cette semaine, tu as fait <b>'+pl(M.sem,'pompe')+'</b>'+(M.semP?', soit <b>'+(dS>=0?pl(dS,'pompe')+' de plus':pl(-dS,'pompe')+' de moins')+'</b> que la semaine dernière.':'.')]);
@@ -463,7 +671,7 @@ function rendreProgres(){
       (P?'<div class="b p2"><span class="mini">'+esc(iP)+'</span><div class="tr"><i style="--d:'+(i*60+30)+'ms" data-w="'+b*100/mx+'"></i></div><span class="v">'+fr(b)+u+cb+'</span></div>':'')+'</div>'}).join('');
   /* 14 derniers jours : barres groupées */
   {const W=340,H=190,g=30,bas=H-24,nb=14,jours=[];for(let i=nb-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);jours.push(jourISO(d))}
-    const vals=jours.map(k=>[fait(E.moi,k),P?fait(E.pote,k):0,Math.max(0,cible(k))]),mx=Math.max(1,...vals.flat())*1.1,y=v=>bas-v*(bas-14)/mx,cw=(W-g)/nb,bw=P?cw*.32:cw*.55;
+    const vals=jours.map(k=>[fait(MJ,k),P?fait(PJ,k):0,Math.max(0,cible(k))]),mx=Math.max(1,...vals.flat())*1.1,y=v=>bas-v*(bas-14)/mx,cw=(W-g)/nb,bw=P?cw*.32:cw*.55;
     let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pompes des 14 derniers jours">';
     for(const t of [0,.5,1]){const v=Math.round(mx/1.1*t),yy=y(v);o+='<line x1="'+g+'" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="#f0e2d6"/><text x="'+(g-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#a08a7e">'+v+'</text>'}
     vals.forEach(([a,b,c],i)=>{const x0=g+i*cw+(cw-(P?bw*2+2:bw))/2,dl=i*35;
@@ -474,7 +682,7 @@ function rendreProgres(){
     $('barres').innerHTML=o+'<defs><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e"/><stop offset="1" stop-color="#ffb347"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b87a"/><stop offset="1" stop-color="#5ee3ad"/></linearGradient></defs></svg>'}
   /* courbe cumulée lissée */
   {const n=Math.max(2,joursEcoules()),W=340,H=190,g=34,bas=H-22,cum=j=>{let s=0;return Array.from({length:n},(_,i)=>s+=fait(j,dateJ(i)))};
-    const a=cum(E.moi),b=P?cum(E.pote):null,mx=Math.max(1,...a,...(b||[]))*1.12,X=i=>g+i*(W-g-12)/(n-1),Y=v=>bas-v*(bas-12)/mx;
+    const a=cum(MJ),b=P?cum(PJ):null,mx=Math.max(1,...a,...(b||[]))*1.12,X=i=>g+i*(W-g-12)/(n-1),Y=v=>bas-v*(bas-12)/mx;
     let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Total cumulé"><defs><linearGradient id="aM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></linearGradient><linearGradient id="aP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b87a" stop-opacity=".28"/><stop offset="1" stop-color="#14b87a" stop-opacity="0"/></linearGradient></defs>';
     for(const t of [0,.5,1]){const v=Math.round(mx/1.12*t),yy=Y(v);o+='<line x1="'+g+'" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="#f0e2d6"/><text x="'+(g-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#a08a7e">'+fr(v)+'</text>'}
     const trace=(arr,c,ar)=>{const p=arr.map((v,i)=>[X(i),Y(v)]),d=lisse(p);return '<path class="aire" d="'+d+'L'+X(n-1)+','+bas+'L'+X(0)+','+bas+'Z" fill="url(#'+ar+')"/><path class="trait" style="--len:2000" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="'+X(n-1)+'" cy="'+Y(arr[n-1])+'" r="5.5" fill="#fff" stroke="'+c+'" stroke-width="3"/>'};
@@ -484,14 +692,19 @@ function rendreProgres(){
   const lg='<span><em style="background:#ff5a1f"></em>'+esc(nm)+'</span>'+(P?'<span><em style="background:#14b87a"></em>'+esc(np)+'</span>':'');$('leg1').innerHTML=lg+'<span><em style="border-top:2px dashed #2a1a12;height:0;border-radius:0;opacity:.5"></em>objectif</span>';$('leg2').innerHTML=lg;
   const pc=M.tot*100/66795;$('barAn').dataset.w=Math.min(100,pc);
   $('projection').textContent=fr(M.tot)+' pompes sur 66 795 ('+pc.toFixed(1).replace('.',',')+' %). Jour '+joursEcoules()+' sur 365 : encore '+fr(Math.max(0,66795-M.tot))+' pompes à faire.';
-  if(v.classList.contains('on'))lancerAnim();
+  longueurs();if(v.classList.contains('on'))lancerAnim();
   const n=Math.max(1,numJour());const cal=$('cal');cal.innerHTML='';const deb=new Date(E.debut+'T12:00');const fin=Math.max(28,Math.min(365,n+6));
   for(let i=Math.max(0,n-28);i<fin;i++){const d=new Date(deb);d.setDate(d.getDate()+i);const k=jourISO(d),e=document.createElement('i');e.textContent=i+1;
     if(fait(E.moi,k)>=cible(k))e.classList.add('m');else if(k<auj())e.classList.add('rate');
-    if(E.pote&&fait(E.pote,k)>=cible(k))e.classList.add('p');if(k===auj())e.classList.add('auj');e.title=k;cal.appendChild(e)}
+    if(PJ&&fait(PJ,k)>=cible(k,PJ.debut)&&cible(k,PJ.debut)>0)e.classList.add('p');if(k===auj())e.classList.add('auj');e.title=k;cal.appendChild(e)}
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.vue').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='progres'){montrePreuves();lancerAnim()}scrollTo(0,0)});
+function vaVers(v,cible){const b=document.querySelector('nav button[data-v="'+v+'"]');document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);x.toggleAttribute('aria-current',x===b)});
+  if(v!=='progres'&&$('v-progres').classList.contains('on'))setTimeout(rangeAnim,400);
+  document.querySelectorAll('.vue').forEach(x=>{const on=x.id==='v-'+v;if(on&&!x.classList.contains('on'))[...x.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,7)));x.classList.toggle('on',on)});navInd();
+  if(v==='progres'){if(!PRET.stats)rendreProgres();else lancerAnim();setTimeout(montrePreuves,700)}if(v==='persos'){if(PRET.persos!==sigPersos())rendrePersos();else requestAnimationFrame(()=>document.querySelectorAll('#v-persos [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'))}if(v==='reglages'){rendreAmis();etatStockage()}
+  if(cible)setTimeout(()=>$(cible).scrollIntoView({behavior:calme?'auto':'smooth',block:'start'}),60);else scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>vaVers(b.dataset.v));
+function navInd(){const b=document.querySelector('nav button.on'),i=$('navInd');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+(b.offsetLeft-6)+'px)'}
 
 /* ================= flammes (feu à l'ancienne, 120×90, agrandi) ================= */
 let feuForce=.6;const FW=120,FH=90,fc=$('feu'),fx=fc.getContext('2d'),fi=fx.createImageData(FW,FH),px=new Uint8Array(FW*FH);
@@ -509,7 +722,7 @@ let AC=null;function bip(f=660,d=.09,v=.08){try{AC=AC||new AudioContext();const 
 /* ================= séance ================= */
 let S={n:0,mode:'cam',stream:null,rec:null,morceaux:[],lm:null,run:false,etat:'haut',ang:null,base:null};
 function majCompte(pop){const c=cible(),deja=fait(E.moi),tot=deja+S.n;$('sN').textContent=S.n;if(pop){$('sN').classList.remove('pop');void $('sN').offsetWidth;$('sN').classList.add('pop')}
-  $('sReste').textContent=tot>=c?(c?'Objectif atteint · '+tot+'/'+c:''):'Reste '+(c-tot);envoie({t:'live',n:tot,c,on:true})}
+  $('sReste').textContent=tot>=c?(c?'Objectif atteint · '+tot+'/'+c:''):'Reste '+(c-tot);envoieTous({t:'live',n:tot,c,on:true});coach()}
 function plus(){S.n++;S.flash=1;majCompte(true);bip(S.n+fait(E.moi)>=cible()?990:660);if(navigator.vibrate)navigator.vibrate(30)}
 $('moins').onclick=()=>{if(S.n>0){S.n--;majCompte()}};
 $('goTouch').onclick=()=>ouvrir('toucher');$('goCam').onclick=()=>ouvrir('cam');
@@ -566,9 +779,9 @@ $('stop').onclick=()=>fermer(false);$('fin').onclick=()=>fermer(true);
 async function fermer(garder){S.run=false;try{WL&&WL.release();WL=null}catch(e){}const n=S.n;
   const vid=await new Promise(ok=>{if(S.rec&&S.rec.state!=='inactive'){S.rec.onstop=()=>ok(new Blob(S.morceaux,{type:S.rec.mimeType}));S.rec.stop()}else ok(null)});
   if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;S.rec=null;$('recTag').hidden=true;$('zone').style.display='';$('seance').className='';if(garder&&vid&&vid.size>2e4)montreVideo(vid,n);
-  if(garder&&n>0){const d=auj();E.moi.jours[d]=(E.moi.jours[d]||0)+n;sauve();rendre();toast(fait(E.moi)>=cible()?'Journée validée':'+'+pl(n,'pompe'));
-    if(vid&&vid.size>2e4){const id='moi:'+d+':'+Date.now();await idbMet(id,{qui:'moi',jour:d,n,blob:vid});envoieVideo(id)}}
-  envoie({t:'live',on:false});envoie({t:'etat',e:pub()})}
+  if(garder&&n>0){const d=auj(),avant=fait(E.moi);E.moi.jours[d]=avant+n;if(!avant&&cible()>0&&n>=cible())E.moi.unCoup=E.moi.unCoup||d;sauve();protege();rendre();toast(fait(E.moi)>=cible()?'Journée validée':'+'+pl(n,'pompe'));
+    if(vid&&vid.size>2e4){const ts=Date.now(),id='moi:'+d+':'+ts;await idbMet(id,{qui:'moi',jour:d,n,ts,blob:vid});nouvelleVideo(id)}}
+  envoieTous({t:'live',on:false});diffuse();compagnonReprend()}
 
 function nomVideo(b,n){return 'pompes-jour'+numJour()+'-'+n+(b.type.includes('mp4')?'.mp4':'.webm')}
 let VID=null;function montreVideo(b,n){VID={b,n};const v=$('vApercu');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(b);$('vTitre').textContent='Jour '+numJour()+' · '+pl(n,'pompe');
@@ -580,56 +793,165 @@ $('dVideo').addEventListener('close',()=>$('vApercu').pause());
 let DB=null;function idb(){return DB||(DB=new Promise((ok,ko)=>{const r=indexedDB.open('pompes',1);r.onupgradeneeded=()=>r.result.createObjectStore('videos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))}
 async function idbMet(k,v){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos','readwrite');t.objectStore('videos').put(v,k);t.oncomplete=ok})}
 async function idbTout(){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos'),s=t.objectStore('videos'),out=[];s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){out.push([c.key,c.value]);c.continue()}else ok(out)}})}
-async function montrePreuves(){const box=$('preuves');let l=[];try{l=await idbTout()}catch(e){}l.sort((a,b)=>a[0]<b[0]?1:-1);box.innerHTML=l.length?'':'<p class="note">Pas encore de vidéo : elles s\u2019enregistrent quand tu te filmes.</p>';
+async function idbSuppr(k){const d=await idb();return new Promise(ok=>{const t=d.transaction('videos','readwrite');t.objectStore('videos').delete(k);t.oncomplete=ok})}
+function auteurVideo(v){if(v.qui==='moi')return E.moi.nom||'Moi';const a=E.amis[v.de||E.ancien];return a?amiP(a).nom:'Un ami'}
+async function montrePreuves(){const box=$('preuves');let l=[];try{l=await idbTout()}catch(e){}l.sort((a,b)=>(b[1].ts||+String(b[0]).split(':').pop()||0)-(a[1].ts||+String(a[0]).split(':').pop()||0));box.innerHTML=l.length?'':'<p class="note">Pas encore de vidéo : elles s\u2019enregistrent quand tu te filmes.</p>';
   l.slice(0,24).forEach(([k,v])=>{const d=document.createElement('div'),vi=document.createElement('video');vi.src=URL.createObjectURL(v.blob);vi.controls=true;vi.playsInline=true;vi.preload='metadata';
-    const p=document.createElement('p');p.textContent=(v.qui==='moi'?(E.moi.nom||'Moi'):(E.pote&&E.pote.nom||'Partenaire'))+' · jour '+numJour(v.jour)+' · '+v.n+' pompes';d.append(vi,p);box.appendChild(d)})}
+    const p=document.createElement('p');p.textContent=auteurVideo(v)+' · '+new Date(v.jour+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+pl(v.n,'pompe');d.append(vi,p);box.appendChild(d)})}
 
-/* ================= liaison entre les deux téléphones (PeerJS) ================= */
-const SY={lib:null,peer:null,co:null,tmp:null};
-function monId(){if(!E.id){E.id='pompes-'+crypto.getRandomValues(new Uint32Array(2)).join('');sauve()}return E.id}
-function pub(){return {nom:E.moi.nom,jours:E.moi.jours,mod:E.moi.mod||0,debut:E.debut,gage:E.gage,gmod:E.gmod||0}}
+/* ================= liaison entre amis (PeerJS) =================
+   Chaque appareil a un identifiant fixe (E.id) = sa clé de récupération. Une fois relié par code, on se reconnecte tout seul à chaque ami.
+   Sauvegarde croisée : chaque ami garde une copie complète de tes données (E.amis[id].e chez lui) et te la renvoie à chaque connexion. */
+const SY={lib:null,peer:null,co:{},tmp:null,live:{},envoi:{},pris:0,essai:{}};
+function monId(){if(!E.id){E.id='pompes-'+crypto.getRandomValues(new Uint32Array(2)).join('');ecrit()}return E.id}
+const cleAff=(id=monId())=>id.replace(/^pompes-/,'').replace(/(\d{4})(?=\d)/g,'$1 ');
+function pub(){return {v:3,id:monId(),nom:E.moi.nom,jours:E.moi.jours,mod:E.moi.mod||0,debut:E.debut,gage:E.gage,heure:E.heure,persos:E.moi.persos||{},unCoup:E.moi.unCoup||0,compagnon:E.compagnon||'braise',
+  amis:Object.values(E.amis).map(a=>({id:a.id,nom:a.nom||(a.e&&a.e.nom)||'',archive:a.archive||0,ajoute:a.ajoute||0}))}}
 function lib(){if(!SY.lib)SY.lib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/peerjs.min.js';s.onload=ok;s.onerror=()=>{SY.lib=null;ko()};document.head.appendChild(s)});return SY.lib}
-function envoie(m){try{if(SY.co&&SY.co.open)SY.co.send(m)}catch(e){}}
-function etatPill(){const on=!!(SY.co&&SY.co.open);$('etatPote').classList.toggle('on',on);$('etatPote').querySelector('span').textContent=E.relie?(E.pote&&E.pote.nom||'Partenaire'):'Inviter';$('etatPote').title=on?'En ligne':'Hors ligne'}
-function brancher(c){SY.co=c;c.on('open',()=>{envoie({t:'salut',id:monId(),e:pub()});etatPill();rendre();envoieEnAttente()});c.on('data',recoit);c.on('close',()=>{if(SY.co===c)SY.co=null;$('jPote').classList.remove('direct');etatPill();rendre()});c.on('error',()=>{})}
-async function enLigne(){if(SY.peer||!E.relie)return;try{await lib()}catch(e){return}
-  const p=new Peer(monId(),{debug:0});SY.peer=p;p.on('connection',brancher);p.on('open',()=>{if(!SY.co||!SY.co.open)brancher(p.connect(E.relie,{serialization:'binary'}))});
-  p.on('error',e=>{if(e.type==='peer-unavailable'){etatPill()}else if(e.type==='unavailable-id'){}});p.on('disconnected',()=>{try{p.reconnect()}catch(e){}})}
-setInterval(()=>{if(SY.peer&&E.relie&&(!SY.co||!SY.co.open)&&!SY.peer.disconnected)brancher(SY.peer.connect(E.relie,{serialization:'binary'}))},15000);
-function fusion(e){if(!e)return;const P=E.pote=E.pote||{jours:{}};P.nom=e.nom;P.jours=e.jours||{};P.mod=e.mod;P.vu=Date.now();
-  if((e.gmod||0)>(E.gmod||0)){E.gage=e.gage;E.debut=e.debut;E.gmod=e.gmod;remplirReglages()}try{localStorage.setItem(K,JSON.stringify(E))}catch(x){};pourSW()}
+const connecte=id=>!!(SY.co[id]&&SY.co[id].open);
+function envoieA(id,m){const c=SY.co[id];try{if(c&&c.open)c.send(m)}catch(e){}}
+function envoieTous(m){for(const a of amisActifs())envoieA(a.id,m)}
+const etatPour=(t,id)=>({t,id:monId(),e:pub(),toi:(E.amis[id]&&E.amis[id].e)||null});
+function diffuse(){for(const a of amisActifs())envoieA(a.id,etatPour('etat',a.id))}
+function etatPill(){const l=amisActifs(),on=l.filter(a=>connecte(a.id)).length,b=$('etatPote');b.classList.toggle('on',on>0);
+  b.querySelector('span').textContent=!l.length?'Inviter':l.length===1?amiP(l[0]).nom:pl(l.length,'ami');b.title=on?pl(on,'ami')+' en ligne':'Hors ligne';
+  b.setAttribute('aria-label',!l.length?'Inviter un ami':pl(l.length,'ami')+', '+(on?on+' en ligne':'hors ligne'));if($('v-reglages').classList.contains('on'))rendreAmis()}
+function brancher(c){const id=c.peer;
+  c.on('open',()=>{const a=E.amis[id];if(a&&a.archive){c.close();return}SY.co[id]=c;delete SY.essai[id];try{c.send(etatPour('salut',id))}catch(e){}etatPill();rendre();envoieEnAttente(id)});
+  c.on('data',m=>recoit(id,m));
+  c.on('close',()=>{if(SY.co[id]===c){delete SY.co[id];delete SY.live[id]}etatPill();rendre()});c.on('error',()=>{})}
+async function enLigne(){if(SY.peer||(!amisActifs().length&&!E.restaure))return;try{await lib()}catch(e){return}if(SY.peer)return;
+  const p=new Peer(monId(),{debug:0});SY.peer=p;p.on('connection',brancher);
+  p.on('open',()=>{SY.pris=0;majRecup();appelle()});
+  p.on('error',e=>{if(e.type==='peer-unavailable')return;if(e.type==='unavailable-id'){SY.pris=1;majRecup()}
+    if(e.type==='unavailable-id'||p.destroyed){try{p.destroy()}catch(x){}if(SY.peer===p)SY.peer=null}});
+  p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})}
+function appelle(){const p=SY.peer;if(!p||!p.open)return;const t=Date.now();for(const a of amisActifs())if(!connecte(a.id)&&!(SY.essai[a.id]>t-12000)){SY.essai[a.id]=t;brancher(p.connect(a.id,{serialization:'binary'}))}}
+setInterval(()=>{if(document.hidden)return;if(!SY.peer||SY.peer.destroyed){SY.peer=null;enLigne();return}if(!SY.peer.disconnected)appelle()},15000);
+/* ta copie gardée chez un ami revient : on fusionne sans jamais rien enlever */
+function fusionMoi(c,src){if(!c||typeof c!=='object')return 0;let ch=0;const vide=!Object.keys(E.moi.jours).length,rest=!!E.restaure;
+  for(const [d,n] of Object.entries(c.jours||{}))if(/^\d{4}-\d\d-\d\d$/.test(d)&&typeof n==='number'&&n>(E.moi.jours[d]||0)){E.moi.jours[d]=Math.min(n,5000);ch++}
+  if(!E.moi.nom&&c.nom){E.moi.nom=String(c.nom).slice(0,20);ch++}
+  if((vide||rest)&&c.debut&&c.debut!==E.debut){E.debut=c.debut;ch++}
+  if(rest){if(c.gage&&!E.gage)E.gage=c.gage;if(c.heure)E.heure=c.heure;if(c.compagnon)E.compagnon=c.compagnon}
+  for(const [k,v] of Object.entries(c.persos||{}))if(!E.moi.persos[k]){E.moi.persos[k]=v;ch++}
+  if(c.unCoup&&!E.moi.unCoup){E.moi.unCoup=c.unCoup;ch++}
+  for(const x of c.amis||[]){if(!x||!x.id||x.id===monId()||E.amis[x.id])continue;E.amis[x.id]={id:x.id,nom:x.nom||'',ajoute:x.ajoute||Date.now(),archive:x.archive||0,att:[],vu:0};ch++}
+  if(ch)E.moi.mod=Date.now();return ch}
+function recoitEtat(id,m){if(!m.e||typeof m.e!=='object')return;let a=E.amis[id];
+  if(a&&a.archive)return;
+  if(!a){a=E.amis[id]={id,ajoute:Date.now(),archive:0,att:[]};if(!E.choix)E.choix=id} // il connaît ton identifiant : c'est un ami (ou ta clé)
+  const e=m.e;a.e={nom:String(e.nom||'').slice(0,20),jours:e.jours||{},mod:e.mod||0,debut:e.debut||E.debut,gage:e.gage||'',heure:e.heure||'',persos:e.persos||{},unCoup:e.unCoup||0,compagnon:e.compagnon||'',amis:Array.isArray(e.amis)?e.amis.slice(0,200):[],v:e.v||2};
+  a.nom=a.e.nom||a.nom;a.vu=Date.now();
+  const etaitRest=E.restaure,ch=fusionMoi(m.toi,a);
+  if(etaitRest&&m.toi&&m.toi.jours){E.restaure=0;E.recupDe=a.nom;ecrit();toast('Données récupérées grâce à '+a.nom+' 🎉');envoieA(id,{t:'mesVideos'});recupOk();diffuse()}
+  else if(ch&&m.t==='salut'){toast('Données complétées grâce à '+a.nom)}
+  ecrit();pourSW();rendre();etatPill();if(m.t==='salut')envoieA(id,etatPour('etat',id))}
 const recu={};
-function recoit(m){if(!m||typeof m!=='object')return;
-  if(m.t==='salut'||m.t==='etat'){if(m.id&&!E.relie){E.relie=m.id;sauve()}fusion(m.e);rendre();etatPill();if(m.t==='salut')envoie({t:'etat',e:pub()})}
-  else if(m.t==='live'){$('jPote').classList.toggle('direct',!!m.on);if(m.on){$('cPote').innerHTML=m.n+'<small>/'+m.c+'</small>';$('poteLive').textContent='🔥 '+(E.pote&&E.pote.nom||'Partenaire')+' : '+m.n+'/'+m.c;$('poteLive').classList.add('on')}else{$('poteLive').classList.remove('on');rendre()}}
-  else if(m.t==='vid'){recu[m.id]={meta:m,parts:[]}}
-  else if(m.t==='vpart'){const r=recu[m.id];if(r)r.parts.push(m.b)}
-  else if(m.t==='vfin'){const r=recu[m.id];if(!r)return;delete recu[m.id];const blob=new Blob(r.parts,{type:r.meta.type});idbMet('pote:'+r.meta.jour+':'+r.meta.ts,{qui:'pote',jour:r.meta.jour,n:r.meta.n,blob});toast('🎥 Nouvelle preuve de '+(E.pote&&E.pote.nom||'ton partenaire'))}}
-async function envoieVideo(id){const att=JSON.parse(localStorage.getItem('pompes.attente')||'[]');if(!att.includes(id))att.push(id);localStorage.setItem('pompes.attente',JSON.stringify(att));envoieEnAttente()}
-async function envoieEnAttente(){if(!SY.co||!SY.co.open)return;const att=JSON.parse(localStorage.getItem('pompes.attente')||'[]');if(!att.length)return;const tout=new Map(await idbTout());
-  for(const id of att.slice()){const v=tout.get(id);if(v){const buf=await v.blob.arrayBuffer();envoie({t:'vid',id,type:v.blob.type,jour:v.jour,n:v.n,ts:id.split(':')[2]});for(let i=0;i<buf.byteLength;i+=65536){envoie({t:'vpart',id,b:buf.slice(i,i+65536)});await new Promise(r=>setTimeout(r,15))}envoie({t:'vfin',id})}
-    att.splice(att.indexOf(id),1);localStorage.setItem('pompes.attente',JSON.stringify(att))}}
-/* code d'appairage */
-$('goRelier').onclick=$('goRelier2').onclick=$('etatPote').onclick=()=>{$('relierNote').textContent=E.relie?'Tu es déjà relié à '+(E.pote&&E.pote.nom||'ton partenaire')+'. Un nouveau code remplace ce lien.':'';$('codeAff').hidden=true;$('dRelier').showModal()};
+function recoit(id,m){if(!m||typeof m!=='object')return;
+  if(m.t==='salut'||m.t==='etat')recoitEtat(id,m);
+  else if(m.t==='live'){SY.live[id]={n:+m.n||0,c:+m.c||0,on:!!m.on};majLiveSeance();rendre()}
+  else if(m.t==='mesVideos')rendVideos(id);
+  else if(m.t==='vid'){recu[id+'|'+m.id]={meta:m,parts:[]}}
+  else if(m.t==='vpart'){const r=recu[id+'|'+m.id];if(r)r.parts.push(m.b)}
+  else if(m.t==='vfin'){const k=id+'|'+m.id,r=recu[k];if(!r)return;delete recu[k];const blob=new Blob(r.parts,{type:r.meta.type}),M=r.meta,ts=+M.ts||Date.now(),jour=/^\d{4}-\d\d-\d\d$/.test(M.jour)?M.jour:auj();
+    if(M.toi)idbMet('moi:'+jour+':'+ts,{qui:'moi',jour,n:+M.n||0,ts,blob});
+    else{idbMet('ami:'+id+':'+jour+':'+ts,{qui:'ami',de:id,jour,n:+M.n||0,ts,blob});toast('🎥 Nouvelle preuve de '+amiP(E.amis[id]||{nom:'ton ami'}).nom)}
+    if($('v-progres').classList.contains('on'))montrePreuves()}}
+async function envoieBlob(id,meta,blob){const buf=await blob.arrayBuffer();envoieA(id,Object.assign({t:'vid',type:blob.type},meta));for(let i=0;i<buf.byteLength;i+=65536){if(!connecte(id))return false;envoieA(id,{t:'vpart',id:meta.id,b:buf.slice(i,i+65536)});await new Promise(r=>setTimeout(r,15))}envoieA(id,{t:'vfin',id:meta.id});return true}
+function nouvelleVideo(vid){for(const a of amisActifs()){a.att=a.att||[];if(!a.att.includes(vid))a.att.push(vid)}ecrit();for(const a of amisActifs())envoieEnAttente(a.id)}
+async function envoieEnAttente(id){const a=E.amis[id];if(!a||!connecte(id)||!(a.att&&a.att.length)||SY.envoi[id])return;SY.envoi[id]=1;
+  try{const tout=new Map(await idbTout());for(const vid of a.att.slice()){const v=tout.get(vid);if(v){const ts=v.ts||+vid.split(':')[2]||Date.now();if(!await envoieBlob(id,{id:vid,jour:v.jour,n:v.n,ts},v.blob))break}
+    a.att.splice(a.att.indexOf(vid),1);ecrit()}}finally{SY.envoi[id]=0}}
+/* un ami a perdu ses données : on lui renvoie ses propres vidéos que l'on garde */
+async function rendVideos(id){let l=[];try{l=await idbTout()}catch(e){}for(const [k,v] of l)if(v.qui==='ami'&&v.de===id){const ts=v.ts||+k.split(':').pop()||Date.now();if(!await envoieBlob(id,{id:'r'+ts,jour:v.jour,n:v.n,ts,toi:1},v.blob))break}}
+/* code d'appairage (une seule fois par ami) */
+function ouvreRelier(){$('relierNote').textContent='';$('codeAff').hidden=true;$('codeIn').value='';$('dRelier').showModal()}
+$('goRelier').onclick=$('goRelier2').onclick=ouvreRelier;$('etatPote').onclick=()=>amisActifs().length?vaVers('reglages','amisCard'):ouvreRelier();
+const jeSuis=()=>({t:'je-suis',id:monId(),nom:E.moi.nom||''});
 $('creerCode').onclick=async()=>{const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);$('codeAff').textContent=code;$('codeAff').hidden=false;$('relierNote').textContent='Connexion…';
   try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}if(SY.tmp)SY.tmp.destroy();const t=new Peer('pompes-code-'+code,{debug:0});SY.tmp=t;
-  t.on('open',()=>$('relierNote').textContent='Donne ce code à ton partenaire et garde cette fenêtre ouverte.');
-  t.on('connection',c=>{c.on('data',m=>{if(m&&m.t==='je-suis'){E.relie=m.id;sauve();c.send({t:'je-suis',id:monId()});setTimeout(()=>{t.destroy();SY.tmp=null},800);relieOk()}})});t.on('error',()=>$('relierNote').textContent='Code déjà pris, recommence.')};
+  t.on('open',()=>$('relierNote').textContent='Donne ce code à ton ami et garde cette fenêtre ouverte.');
+  t.on('connection',c=>{c.on('data',m=>{if(m&&m.t==='je-suis'&&/^pompes-\d+$/.test(m.id)){c.send(jeSuis());setTimeout(()=>{t.destroy();if(SY.tmp===t)SY.tmp=null},800);ajouteAmi(m.id,m.nom)}})});t.on('error',e=>{if(e.type==='unavailable-id')$('relierNote').textContent='Code déjà pris, recommence.'})};
 $('rejoindre').onclick=async()=>{const code=$('codeIn').value.replace(/\D/g,'');if(code.length!==6){$('relierNote').textContent='Le code fait 6 chiffres.';return}$('relierNote').textContent='Connexion…';
   try{await lib()}catch(e){$('relierNote').textContent='Pas de connexion Internet.';return}const t=new Peer({debug:0});
-  t.on('open',()=>{const c=t.connect('pompes-code-'+code);c.on('open',()=>c.send({t:'je-suis',id:monId()}));c.on('data',m=>{if(m&&m.t==='je-suis'){E.relie=m.id;sauve();setTimeout(()=>t.destroy(),800);relieOk()}})});
+  t.on('open',()=>{const c=t.connect('pompes-code-'+code);c.on('open',()=>c.send(jeSuis()));c.on('data',m=>{if(m&&m.t==='je-suis'&&/^pompes-\d+$/.test(m.id)){setTimeout(()=>t.destroy(),800);ajouteAmi(m.id,m.nom)}})});
   t.on('error',e=>$('relierNote').textContent=e.type==='peer-unavailable'?'Code introuvable : vérifie-le.':'Erreur de connexion.')};
-function relieOk(){$('dRelier').close();toast('Partenaire ajouté');if(SY.peer){SY.peer.destroy();SY.peer=null}SY.co=null;enLigne();rendre()}
+function ajouteAmi(id,nom){if(id===monId())return;let a=E.amis[id];const retour=a&&a.archive;
+  if(!a)a=E.amis[id]={id,nom:String(nom||'').slice(0,20),ajoute:Date.now(),archive:0,att:[],vu:0};a.archive=0;if(nom)a.nom=String(nom).slice(0,20);E.choix=id;ecrit();
+  if($('dRelier').open)$('dRelier').close();toast(retour?amiP(a).nom+' est de retour, avec tout son historique':(nom||'Ton ami')+' est ajouté');protege();
+  delete SY.essai[id];if(SY.peer&&SY.peer.open)appelle();else enLigne();rendre();etatPill();verifiePersos()}
+function retireAmi(id){const a=E.amis[id];if(!a)return;a.archive=Date.now();if(E.choix===id)E.choix=(amisActifs()[0]||{}).id||null;const c=SY.co[id];if(c){delete SY.co[id];try{c.close()}catch(e){}}ecrit();toast(amiP(a).nom+' est retiré. Son historique reste gardé.');rendre();etatPill();rendreAmis()}
+function rendreAmis(){const l=amisActifs(),r=amisRetires(),box=$('amisL');
+  box.innerHTML=l.length?l.map(a=>{const P=amiP(a);return '<div class="ami-l"><span class="mini" aria-hidden="true">'+esc(ini(P.nom))+'</span><div class="q"><b>'+esc(P.nom)+'</b><small>'+(connecte(a.id)?'<span class="vert">● en ligne</span>':a.vu?'vu '+depuis(a.vu):'jamais connecté')+' · '+pl(total(P),'pompe')+'</small></div><button type="button" data-retire="'+esc(a.id)+'">Retirer</button></div>'}).join(''):'<p class="note">Pas encore d\u2019ami. Invite quelqu\u2019un avec un code.</p>';
+  $('retiresL').innerHTML=r.map(a=>{const P=amiP(a);return '<div class="ami-l"><span class="mini gris" aria-hidden="true">'+esc(ini(P.nom))+'</span><div class="q"><b>'+esc(P.nom)+'</b><small>retiré · '+pl(total(P),'pompe')+' gardées</small></div><button type="button" data-rajoute="'+esc(a.id)+'">Rajouter</button></div>'}).join('');
+  $('retiresBox').hidden=!r.length;
+  box.querySelectorAll('[data-retire]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.retire];if(confirm('Retirer '+amiP(a).nom+' ? Son historique reste gardé : tu pourras le rajouter.'))retireAmi(a.id)});
+  $('retiresL').querySelectorAll('[data-rajoute]').forEach(b=>b.onclick=()=>{const a=E.amis[b.dataset.rajoute];ajouteAmi(a.id,a.nom)});
+  majDonnees()}
 
-$('relance').onclick=async()=>{const c=cible(),f=fait(E.moi),fp=E.pote?fait(E.pote):0,np=E.pote&&E.pote.nom||'';
-  const t=fp>=c?'J\u2019y vais, je fais mes '+c+' pompes du jour 💪':f>=c?'J\u2019ai fait mes '+c+' pompes du jour ✅ À toi '+np+' !':'On fait nos '+c+' pompes du jour ? 🔥';const u=location.href.split('#')[0].split('?')[0];
+$('relance').onclick=async()=>{const c=cible(),f=fait(E.moi),P=amiP(amiChoisi()),fp=P?fait(P):0,cp=P?cible(auj(),P.debut):0,np=P?P.nom:'';
+  const t=cp&&fp>=cp?'J\u2019y vais, je fais mes '+c+' pompes du jour 💪':f>=c?'J\u2019ai fait mes '+c+' pompes du jour ✅ À toi '+np+' !':'On fait nos pompes du jour ? 🔥';const u=location.href.split('#')[0].split('?')[0];
   if(navigator.share){try{await navigator.share({text:t+' '+u});return}catch(e){if(e.name==='AbortError')return}}open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')};
+
+/* ================= ne jamais perdre ses données ================= */
+const DON={persiste:null};
+async function protege(){try{if(navigator.storage&&navigator.storage.persist){DON.persiste=await navigator.storage.persisted()||await navigator.storage.persist()}}catch(e){}majDonnees()}
+async function etatStockage(){try{if(navigator.storage&&navigator.storage.persisted)DON.persiste=await navigator.storage.persisted()}catch(e){}majDonnees()}
+const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const estIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function majDonnees(){if(!$('statut'))return;const l=amisActifs(),sauv=l.filter(a=>a.vu).length;
+  const L=[[DON.persiste,DON.persiste?'Stockage protégé : le navigateur ne l\u2019effacera pas pour faire de la place.':'Stockage pas encore protégé par le navigateur.'+(DON.persiste===null?'':' Installer l\u2019appli aide.')],
+    [installee(),installee()?'Appli installée sur l\u2019écran d\u2019accueil.':estIOS()?'Pas encore sur l\u2019écran d\u2019accueil : Safari efface les données d\u2019un site pas ouvert depuis 7 jours.':'Pas encore installée sur l\u2019écran d\u2019accueil.'],
+    [sauv>0,sauv?'Copie de sauvegarde chez '+(sauv===1?amiP(l.find(a=>a.vu)).nom:pl(sauv,'ami'))+'.':'Aucune copie chez un ami pour l\u2019instant : ajoute un ami.']];
+  $('statut').innerHTML=L.map(([ok,t])=>'<div><span class="'+(ok?'v':'x')+'" aria-hidden="true">'+(ok?'✓':'!')+'</span><span>'+esc(t)+'</span></div>').join('');
+  $('cleTxt').textContent=cleAff();$('goInstall2').hidden=installee()}
+const texteCle=()=>'Ma clé de récupération du Défi Pompes : '+cleAff()+'\nSi je perds mon téléphone ou vide le navigateur : ouvrir l\u2019appli, « Récupérer mes données », taper cette clé, et un ami ouvre son appli.\n'+location.href.split('#')[0].split('?')[0];
+$('cleCopier').onclick=async()=>{try{await navigator.clipboard.writeText(cleAff());toast('Clé copiée')}catch(e){toast('Sélectionne la clé pour la copier')}};
+$('cleEnvoyer').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Ma clé Défi Pompes',text:texteCle()});return}catch(e){if(e.name==='AbortError')return}}location.href='mailto:?subject='+encodeURIComponent('Ma clé Défi Pompes')+'&body='+encodeURIComponent(texteCle())};
+$('cleEnreg').onclick=()=>telecharge(new Blob([texteCle()],{type:'text/plain'}),'cle-defi-pompes.txt');
+function telecharge(b,nom){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+/* récupération avec la clé : on reprend son identifiant, et le premier ami qui ouvre l'appli renvoie tout */
+function ouvreRecup(){$('recupNote').textContent='';$('recupIn').value='';majRecup();$('dRecup').showModal()}
+$('goRecup').onclick=$('goRecup2').onclick=ouvreRecup;
+$('recupGo').onclick=()=>{const d=$('recupIn').value.replace(/\D/g,'');if(d.length<10){$('recupNote').textContent='La clé fait une vingtaine de chiffres : vérifie-la.';return}
+  const id='pompes-'+d;if(id!==E.id){E.ancienId=E.id||E.ancienId;E.id=id;if(SY.peer){try{SY.peer.destroy()}catch(e){}SY.peer=null}for(const k in SY.co){try{SY.co[k].close()}catch(e){}}SY.co={}}
+  E.restaure=Date.now();ecrit();majRecup();enLigne();protege()};
+$('recupStop').onclick=()=>{E.restaure=0;ecrit();majRecup()};
+function majRecup(){const att=!!E.restaure;$('recupForm').hidden=att;$('recupAtt').hidden=!att;
+  $('recupEtat').textContent=SY.pris?'Cette clé est ouverte sur un autre appareil. Ferme l\u2019appli là-bas : je réessaie toutes les 15 secondes.':'Demande à un de tes amis d\u2019ouvrir l\u2019appli Défi Pompes. Dès qu\u2019il est en ligne, il te renvoie tout : tes pompes, tes persos, tes amis et tes vidéos.'}
+function recupOk(){majRecup();if($('dRecup').open)$('dRecup').close();if($('dBienvenue').open)$('dBienvenue').close();remplirReglages();rendre();appelle()}
+/* sauvegarde dans un fichier (avec les vidéos) */
+const enB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.readAsDataURL(b)});
+$('fSauve').onclick=async()=>{toast('Préparation de la sauvegarde…');let l=[];try{l=await idbTout()}catch(e){}
+  const parts=['{"app":"defi-pompes","v":3,"date":'+Date.now()+',"etat":'+JSON.stringify(E)+',"videos":['];
+  for(let i=0;i<l.length;i++){const [k,v]=l[i];parts.push((i?',':'')+JSON.stringify({k,qui:v.qui,de:v.de||'',jour:v.jour,n:v.n,ts:v.ts||0,type:v.blob.type}).slice(0,-1)+',"b64":"',await enB64(v.blob),'"}')}
+  parts.push(']}');telecharge(new Blob(parts,{type:'application/json'}),'sauvegarde-defi-pompes-'+auj()+'.json');E.fichier=Date.now();ecrit();toast('Sauvegarde enregistrée')};
+$('fCharge').onclick=$('fCharge2').onclick=()=>$('fIn').click();
+$('fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){toast('Ce fichier n\u2019est pas une sauvegarde du défi');return}
+  if(!d||d.app!=='defi-pompes'||!d.etat||!d.etat.moi){toast('Ce fichier n\u2019est pas une sauvegarde du défi');return}
+  const n=await restaureFichier(d);toast('Sauvegarde restaurée'+(n?' · '+pl(n,'vidéo'):''));recupOk()};
+async function restaureFichier(d){const x=d.etat;
+  if(x.id&&x.id!==E.id&&(!amisActifs().length||!Object.keys(E.moi.jours).length)){E.ancienId=E.id||E.ancienId;E.id=x.id;if(SY.peer){try{SY.peer.destroy()}catch(e){}SY.peer=null}SY.co={}}
+  const vide=!Object.keys(E.moi.jours).length;E.restaure=vide?Date.now():0;
+  fusionMoi(Object.assign({},x.moi,{debut:x.debut,gage:x.gage,heure:x.heure,compagnon:x.compagnon,amis:[]}));E.restaure=0;
+  for(const a of Object.values(x.amis||{})){if(!a||!a.id||a.id===E.id)continue;const b=E.amis[a.id];if(!b)E.amis[a.id]=Object.assign({att:[]},a);else if(a.e&&(!b.e||(a.e.mod||0)>(b.e.mod||0)))b.e=a.e}
+  if(!E.choix)E.choix=x.choix;if(!E.ancien&&x.ancien)E.ancien=x.ancien;E.guideVu=E.guideVu||x.guideVu;sauve();
+  let n=0,deja=new Set();try{deja=new Set((await idbTout()).map(v=>v[0]))}catch(e){}
+  for(const v of d.videos||[]){if(!v||!v.k||deja.has(v.k)||!v.b64)continue;const blob=await (await fetch('data:'+(v.type||'video/mp4')+';base64,'+v.b64)).blob();await idbMet(v.k,{qui:v.qui,de:v.de||undefined,jour:v.jour,n:v.n,ts:v.ts||0,blob});n++}
+  enLigne();return n}
+/* conseil : ajouter à l'écran d'accueil (Safari efface sinon après 7 jours sans visite) */
+function conseilEcran(){const b=$('conseilEcran');const non=installee()||!E.moi.nom||(E.conseilVu&&Date.now()-E.conseilVu<7*864e5);b.hidden=non;
+  if(!non)$('conseilTxt').textContent=estIOS()?'Sur iPhone, Safari efface les données d\u2019un site que tu n\u2019ouvres pas pendant 7 jours. Installée sur l\u2019écran d\u2019accueil, l\u2019appli garde tout.':'L\u2019appli s\u2019ouvre en un geste, même sans connexion, et le navigateur protège mieux tes données.'}
+$('conseilPlus').onclick=()=>{E.conseilVu=Date.now();ecrit();conseilEcran()};$('conseilVoir').onclick=()=>$('goInstall').click();
 /* ================= réglages ================= */
-function remplirReglages(){$('rNom').value=E.moi.nom||'';$('rDebut').value=E.debut;$('rGage').value=E.gage||'';$('rHeure').value=E.heure||'18:30'}
-$('rNom').onchange=e=>{E.moi.nom=e.target.value.trim();sauve();rendre();envoie({t:'etat',e:pub()})};
-$('rDebut').onchange=e=>{if(e.target.value){E.debut=e.target.value;E.gmod=Date.now();sauve();rendre();envoie({t:'etat',e:pub()})}};
-$('rGage').onchange=e=>{E.gage=e.target.value.trim()||'';E.gmod=Date.now();sauve();rendre();envoie({t:'etat',e:pub()})};
+function remplirReglages(){$('rCompagnon').checked=!E.sansCompagnon;$('rNom').value=E.moi.nom||'';$('rDebut').value=E.debut;$('rGage').value=E.gage||'';$('rHeure').value=E.heure||'18:30'}
+$('rNom').onchange=e=>{E.moi.nom=e.target.value.trim().slice(0,20);sauve();rendre();diffuse()};
+$('rDebut').onchange=e=>{if(e.target.value){E.debut=e.target.value;sauve();rendre();diffuse()}};
+$('rGage').onchange=e=>{E.gage=e.target.value.trim()||'';sauve();rendre();diffuse()};
 $('rHeure').onchange=e=>{E.heure=e.target.value;sauve()};
+$('rCompagnon').onchange=e=>{E.sansCompagnon=!e.target.checked;ecrit();compagnonReprend()};
+$('goInstall2').onclick=()=>$('goInstall').click();
 $('goIcs').onclick=()=>{const [h,m]=(E.heure||'18:30').split(':'),d=auj().replace(/-/g,''),u=location.href.split('#')[0];
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Defi Pompes//FR','BEGIN:VEVENT','UID:defi-pompes-'+monId()+'@memoclass','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:🔥 Défi pompes : tes pompes du jour','DESCRIPTION:Ouvre l\'appli : '+u,'URL:'+u,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Tes pompes du jour !','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='rappel-defi-pompes.ics';a.click();toast('Ouvre le fichier pour l\u2019ajouter à ton agenda')};
@@ -653,11 +975,80 @@ document.querySelectorAll('#dInstall .onglets button').forEach(b=>b.onclick=()=>
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+/* ================= persos à collectionner ================= */
+const OBJ={braise:1,pepin:3,bloc:7,patate:100,nuage:1,bulle:500,glacon:7,roi:30};
+function progresPersos(){const M=stats(moiP());let duo=0;const db=E.debut,l=amisActifs().map(amiP);
+  for(let i=0;i<joursEcoules(db);i++){const k=dateJ(i,db);if(cible(k)>0&&fait(E.moi,k)>=cible(k)&&l.some(P=>fait(P,k)>=cible(k,P.debut)&&cible(k,P.debut)>0))duo++}
+  return {braise:1,pepin:M.best,bloc:M.best,patate:M.tot,nuage:E.moi.unCoup?1:0,bulle:M.tot,glacon:duo,roi:M.best}}
+const aPerso=id=>id==='braise'||!!E.moi.persos[id];
+const FILE=[];
+function verifiePersos(){if(!E.moi.nom)return;const v=progresPersos();let neuf=0;
+  for(const p of PERSOS){if(p.id==='braise'&&!E.moi.persos.braise){E.moi.persos.braise=auj();neuf=1;continue}if(!E.moi.persos[p.id]&&v[p.id]>=OBJ[p.id]){E.moi.persos[p.id]=auj();FILE.push(p.id);neuf=1}}
+  if(neuf){ecrit();diffuse()}montreNouveau();if($('v-persos').classList.contains('on')&&neuf)rendrePersos()}
+function montreNouveau(){if(!FILE.length||$('dPerso').open||$('seance').classList.contains('on')||document.querySelector('dialog[open]'))return;const id=FILE.shift(),p=PERSOS.find(x=>x.id===id);
+  $('pNouv').innerHTML=persoSVG(id,'joie');$('pNom').textContent=p.nom;$('pDesc').textContent=p.desc+' Débloqué : '+p.cond.toLowerCase()+'.';$('pChoisir').dataset.id=id;$('dPerso').showModal();bip(880,.12,.05);setTimeout(()=>bip(1320,.16,.05),120)}
+$('pChoisir').onclick=()=>{choisitCompagnon($('pChoisir').dataset.id);$('dPerso').close()};
+$('dPerso').addEventListener('close',()=>setTimeout(montreNouveau,400));
+function choisitCompagnon(id){E.compagnon=id;ecrit();dessineCompagnon();rendrePersos();diffuse();parle(PERSOS.find(x=>x.id===id).nom+' te suit partout !')}
+function sigPersos(){return JSON.stringify([progresPersos(),E.moi.persos,E.compagnon])}
+function rendrePersos(){PRET.persos=sigPersos();const v=progresPersos(),n=PERSOS.filter(p=>aPerso(p.id)).length,cp=E.compagnon||'braise';
+  $('collecN').textContent=n+' sur '+PERSOS.length;$('collecBar').dataset.w=n*100/PERSOS.length;
+  $('collec').innerHTML=PERSOS.map((p,i)=>{const ok=aPerso(p.id),val=Math.min(v[p.id],OBJ[p.id]);
+    return '<div class="pc'+(ok?'':' verrou')+(p.id===cp?' moi':'')+'" style="--i:'+i+'">'+persoSVG(p.id,p.id===cp?'joie':'')+'<b>'+(ok?esc(p.nom):'???')+'</b><p>'+(ok?esc(p.desc):esc(p.cond))+'</p>'+
+      (ok?(p.id===cp?'<span class="badge">Ton compagnon</span>':'<button type="button" class="btn sec petit choisir" data-c="'+p.id+'">Choisir</button>'):(OBJ[p.id]>1?'<div class="barre" role="img" aria-label="'+val+' sur '+OBJ[p.id]+'"><i data-w="'+(val*100/OBJ[p.id])+'"></i></div><small>'+val.toLocaleString('fr-FR')+' / '+OBJ[p.id].toLocaleString('fr-FR')+'</small>':'<small>Pas encore</small>'))+'</div>'}).join('');
+  $('collec').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choisitCompagnon(b.dataset.c));
+  requestAnimationFrame(()=>document.querySelectorAll('#v-persos [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'))}
+
+/* ================= compagnon qui se balade ================= */
+const CO={x:12,t:null,dir:1,parle:null};
+const PHRASES=['On s\u2019y met ?','Tu gères !','Une pompe après l\u2019autre.','Je crois en toi !','Hop hop hop !','Pense à boire de l\u2019eau.','Ta série compte sur toi !','Petit à petit…'];
+function dessineCompagnon(h=''){const c=$('compagnon');if(E.sansCompagnon||!E.moi.nom){c.hidden=true;return}c.hidden=false;const id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
+  if(c.dataset.id!==id+h){c.dataset.id=id+h;$('coSvg').innerHTML=persoSVG(id,h)}$('coBtn').setAttribute('aria-label',PERSOS.find(p=>p.id===id).nom+', ton compagnon : touche pour qu\u2019il te parle')}
+function balade(){clearTimeout(CO.t);const c=$('compagnon');if(c.hidden||document.hidden||$('seance').classList.contains('on')){CO.t=setTimeout(balade,3000);return}
+  if(calme){c.style.setProperty('--x','12px');return}
+  const max=Math.max(12,innerWidth-76),nx=Math.round(12+Math.random()*(max-12)),d=Math.abs(nx-CO.x),dur=Math.max(.8,d/55);
+  c.classList.toggle('gauche',nx<CO.x);c.style.setProperty('--dur',dur+'s');c.style.setProperty('--x',nx+'px');c.classList.add('marche');CO.x=nx;
+  CO.t=setTimeout(()=>{c.classList.remove('marche');CO.t=setTimeout(balade,2500+Math.random()*5000)},dur*1000)}
+function parle(t,h='joie'){const c=$('compagnon');if(c.hidden)return;const b=$('coBulle');b.textContent=t;b.classList.toggle('droite',CO.x>innerWidth/2);b.classList.add('on');dessineCompagnon(h);saute($('coBtn'));
+  clearTimeout(CO.parle);CO.parle=setTimeout(()=>{b.classList.remove('on');dessineCompagnon()},2600)}
+$('coBtn').onclick=()=>{const f=fait(E.moi),c=cible();parle(c>0&&f<c&&Math.random()<.5?'Encore '+pl(c-f,'pompe')+' aujourd\u2019hui !':c>0&&f>=c&&Math.random()<.5?'Bravo pour aujourd\u2019hui !':PHRASES[Math.floor(Math.random()*PHRASES.length)])};
+function compagnonReprend(){dessineCompagnon();balade()}
+/* pendant la séance : le perso encourage (hors de la vidéo : il est dans l'interface, pas dans l'image enregistrée) */
+function coach(){const el=$('coach');if(!el)return;const c=cible(),tot=fait(E.moi)+S.n,r=c-tot,id=aPerso(E.compagnon||'braise')?(E.compagnon||'braise'):'braise';
+  let t,h='effort';if(c<1){t='Entraîne-toi, ça compte pour demain !';h=''}else if(r<=0){t=r===0||S.n===0?'Objectif atteint ! 🎉':'Bonus ! '+pl(-r,'pompe')+' en plus';h='joie'}else if(r===1)t='Plus qu\u2019une !';else if(r<=3)t='Plus que '+r+' !';else if(S.n===0){t='Je compte avec toi !';h=''}else t=['Allez !','Tu gères !','Continue comme ça !','Respire, et on remonte !'][S.n%4];
+  if(S.joie)h='joie';const k=id+h;if(el.dataset.k!==k){el.dataset.k=k;$('coachP').innerHTML=persoSVG(id,h)}
+  if($('coachB').textContent!==t){$('coachB').textContent=t;saute($('coachB'))}}
+function majLiveSeance(){const l=amisActifs().filter(a=>SY.live[a.id]&&SY.live[a.id].on),e=$('poteLive');e.classList.toggle('on',l.length>0);e.textContent=l.map(a=>'🔥 '+amiP(a).nom+' : '+SY.live[a.id].n+'/'+SY.live[a.id].c).join(' · ')}
+
+/* ================= guide de départ (présenté par Braise) ================= */
+const GUIDE=[['joie','Salut, moi c\u2019est Braise !','Le défi est simple : 1 pompe le premier jour, 2 le deuxième… une de plus chaque jour. Le premier qui rate un jour a perdu.'],
+  ['effort','Filme-toi, je compte','Pose ton téléphone par terre, à 2 mètres, pour qu\u2019il te voie de profil. La caméra compte toute seule. Pas de caméra ? Touche l\u2019écran avec ton nez.'],
+  ['','Invite tes amis','Ajoute un ami avec un code à 6 chiffres, une seule fois. Ensuite vos applis se retrouvent toutes seules, et vous voyez vos pompes en direct.'],
+  ['','Tes données sont à l\u2019abri','Chaque ami garde une copie de tes pompes. Si tu changes de téléphone, ta clé de récupération (dans Réglages) et un ami te rendent tout. Ajoute aussi l\u2019appli à ton écran d\u2019accueil.'],
+  ['joie','Collectionne-nous !','Chaque exploit débloque un nouveau perso : 3 jours d\u2019affilée, 100 pompes… Le premier, c\u2019est moi. Je te suis partout !']];
+let GI=0;
+function ouvreGuide(){GI=0;montreEtape();$('dGuide').showModal()}
+function montreEtape(){const [h,t,x]=GUIDE[GI];$('gPerso').innerHTML=persoSVG('braise',h);$('gTitre').textContent=t;$('gTxt').textContent=x;
+  $('gPoints').innerHTML=GUIDE.map((_,i)=>'<i class="'+(i===GI?'on':'')+'"></i>').join('');$('gPoints').setAttribute('aria-label','Étape '+(GI+1)+' sur '+GUIDE.length);
+  $('gSuiv').textContent=GI===GUIDE.length-1?'C\u2019est parti !':'Suivant';$('gPasser').hidden=GI===GUIDE.length-1;$('gPrec').hidden=GI===0;
+  const b=$('gCorps');b.classList.remove('entre');void b.offsetWidth;b.classList.add('entre')}
+$('gSuiv').onclick=()=>{if(GI<GUIDE.length-1){GI++;montreEtape()}else $('dGuide').close()};
+$('gPrec').onclick=()=>{if(GI>0){GI--;montreEtape()}};
+$('gPasser').onclick=()=>$('dGuide').close();
+$('dGuide').addEventListener('close',()=>{if(!E.guideVu){E.guideVu=Date.now();ecrit()}compagnonReprend();setTimeout(()=>parle('C\u2019est parti, '+(E.moi.nom||'champion')+' !'),600);montreNouveau()});
+$('goGuide').onclick=ouvreGuide;
+
 /* ================= démarrage ================= */
-if(!E.moi.nom){$('bDebut').value=E.debut;$('dBienvenue').showModal()}
-$('bGo').onclick=()=>{const n=$('bNom').value.trim().slice(0,20);if(!n){$('bNom').focus();return}E.moi.nom=n;E.debut=$('bJan').checked?'2027-01-01':auj();E.gmod=Date.now();sauve();remplirReglages();rendre();$('dBienvenue').close();envoie({t:'etat',e:pub()})};
-remplirReglages();sauve();rendre();etatPill();enLigne();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();enLigne();rappelOuverture()}});
+if(!E.moi.nom){$('bDebut').value=E.debut;$('dBienvenue').showModal();if(E.restaure)ouvreRecup()}
+$('bJanL').lastChild.textContent=' Le 1er janvier '+(new Date().getFullYear()+(new Date().getMonth()===0&&new Date().getDate()===1?0:1));
+$('bGo').onclick=()=>{const n=$('bNom').value.trim().slice(0,20);if(!n){$('bNom').focus();return}E.moi.nom=n;const an=new Date().getFullYear()+(auj().endsWith('-01-01')?0:1);E.debut=$('bJan').checked?an+'-01-01':auj();
+  sauve();protege();remplirReglages();rendre();$('dBienvenue').close();diffuse();if(!E.guideVu)ouvreGuide();else compagnonReprend()};
+/* préchauffe les onglets cachés pendant un temps mort : le premier passage dessus ne fait plus d'à-coup */
+function prechauffe(){const l=[...document.querySelectorAll('.vue:not(.on)')];const un=()=>{const v=l.shift();if(!v)return;if(v.classList.contains('on'))return inactif(un);
+  if(v.id==='v-reglages')rendreAmis();v.classList.add('chauffe');void v.offsetHeight;requestAnimationFrame(()=>{v.classList.remove('chauffe');setTimeout(()=>inactif(un,{timeout:3000}),120)})};setTimeout(()=>inactif(un,{timeout:3000}),1200)}
+remplirReglages();sauve();rendre();etatPill();prechauffe();navInd();document.fonts&&document.fonts.ready.then(()=>{navInd();requestAnimationFrame(()=>$('navInd').classList.add('pret'))});enLigne();etatStockage();dessineCompagnon();if(E.moi.nom&&!document.querySelector('dialog[open]'))balade();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();enLigne();appelle();rappelOuverture()}});
+addEventListener('resize',()=>{navInd();if(CO.x>innerWidth-76){CO.x=Math.max(12,innerWidth-76);$('compagnon').style.setProperty('--x',CO.x+'px')}});
 setTimeout(rappelOuverture,1500);
 </script>
 </body>

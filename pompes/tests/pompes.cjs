@@ -4,7 +4,7 @@ const OUT=''+__dirname+'/sorties/';
  const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'},args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
  const mk=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h},permissions:['camera']});const p=await c.newPage();const errs=[];p.on('console',m=>m.type()==='error'&&errs.push(m.text()));p.on('pageerror',e=>errs.push('PAGE '+e.message));await p.goto('http://localhost:8131/pompes/');return {p,errs}};
  const A=await mk(390,844),B=await mk(390,844);
- for(const [X,n] of [[A,'Adrien'],[B,'Lucas']]){await X.p.fill('#bNom',n);await X.p.click('#bGo');}
+ for(const [X,n] of [[A,'Adrien'],[B,'Lucas']]){await X.p.fill('#bNom',n);await X.p.click('#bGo');await X.p.click('#gPasser');}
  await A.p.screenshot({path:OUT+'pp-accueil.png'});
  // comptage synthétique
  const r=await A.p.evaluate(()=>{const P=window.__pompes;P.reset();const pt=(x,y)=>({x,y,visibility:.99});
@@ -23,13 +23,13 @@ const OUT=''+__dirname+'/sorties/';
  await A.p.waitForFunction(()=>document.getElementById('jPote').classList.contains('direct'),null,{timeout:10000});
  console.log('direct chez A :',await A.p.textContent('#cPote'));
  await A.p.screenshot({path:OUT+'pp-direct.png'});await B.p.screenshot({path:OUT+'pp-seance.png'});
- await B.p.click('#fin');await A.p.waitForTimeout(1500);console.log('après fin chez A :',await A.p.textContent('#cPote'),await A.p.textContent('#ePote'));
+ await B.p.click('#fin');await A.p.waitForTimeout(1500);await A.p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));console.log('après fin chez A :',await A.p.textContent('#cPote'),await A.p.textContent('#ePote'));
  // caméra
- await A.p.click('#goCam');await A.p.waitForTimeout(9000);for(let i=0;i<4;i++){await A.p.evaluate(()=>__pompes.plus());await A.p.waitForTimeout(700)}console.log('conseil caméra :',await A.p.textContent('#conseil'));await A.p.screenshot({path:OUT+'pp-cam.png'});await A.p.click('#fin');await A.p.waitForTimeout(2500);console.log('fenêtre vidéo',await A.p.evaluate(()=>document.getElementById('dVideo').open));await A.p.screenshot({path:OUT+'pp-video.png'});const vb=await A.p.evaluate(async()=>{const r=await fetch(document.getElementById('vApercu').src);const b=await r.blob();const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return [b.type,btoa(s)]});require('fs').writeFileSync(OUT+'rec.'+(vb[0].includes('mp4')?'mp4':'webm'),Buffer.from(vb[1],'base64'));console.log('type',vb[0]);await A.p.click('#dVideo [data-close]');
+ await A.p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await A.p.click('#goCam');await A.p.waitForTimeout(9000);for(let i=0;i<4;i++){await A.p.evaluate(()=>__pompes.plus());await A.p.waitForTimeout(700)}console.log('conseil caméra :',await A.p.textContent('#conseil'));await A.p.screenshot({path:OUT+'pp-cam.png'});await A.p.click('#fin');await A.p.waitForTimeout(2500);console.log('fenêtre vidéo',await A.p.evaluate(()=>document.getElementById('dVideo').open));await A.p.screenshot({path:OUT+'pp-video.png'});const vb=await A.p.evaluate(async()=>{const r=await fetch(document.getElementById('vApercu').src);const b=await r.blob();const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return [b.type,btoa(s)]});require('fs').writeFileSync(OUT+'rec.'+(vb[0].includes('mp4')?'mp4':'webm'),Buffer.from(vb[1],'base64'));console.log('type',vb[0]);await A.p.click('#dVideo [data-close]');
  // progrès + réglages + bureau
  await A.p.click('nav button[data-v=progres]');await A.p.waitForTimeout(500);await A.p.screenshot({path:OUT+'pp-progres.png',fullPage:true});
  await A.p.click('nav button[data-v=reglages]');await A.p.click('#goInstall');await A.p.waitForTimeout(400);await A.p.screenshot({path:OUT+'pp-install.png'});
- const D=await mk(1280,800);await D.p.fill('#bNom','Test');await D.p.click('#bGo');await D.p.waitForTimeout(600);await D.p.screenshot({path:OUT+'pp-bureau.png'});
+ const D=await mk(1280,800);await D.p.fill('#bNom','Test');await D.p.click('#bGo');await D.p.click('#gPasser');await D.p.waitForTimeout(600);await D.p.screenshot({path:OUT+'pp-bureau.png'});
  const ov=await A.p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
  console.log('débordement',ov,'erreurs A',A.errs,'B',B.errs,'D',D.errs);
  await b.close();
