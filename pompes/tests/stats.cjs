@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
+await p.addInitScript(()=>{const iso=d=>{d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};const deb=new Date();deb.setDate(deb.getDate()-21);const J={},P={};
+for(let i=0;i<22;i++){const d=new Date(deb);d.setDate(d.getDate()+i);const k=iso(d);if(i!==9)J[k]=i+1+(i%4==0?3:0);if(i<21&&i!==14)P[k]=i+1}
+localStorage.setItem('pompes.etat',JSON.stringify({moi:{nom:'Adrien',jours:J},pote:{nom:'Lucas',jours:P,vu:Date.now()},debut:iso(deb),gage:'',heure:'18:30',relie:'x'}))});
+await p.goto('http://localhost:8131/pompes/');await p.waitForTimeout(800);await p.screenshot({path:'accueil2.png',fullPage:true});await p.click('nav button[data-v=progres]');await p.waitForTimeout(2200);await p.screenshot({path:'stats.png',fullPage:true});console.log(e);await b.close()})()
