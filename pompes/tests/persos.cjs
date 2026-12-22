@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:560},deviceScaleFactor:2});
+await p.setContent('<body style="margin:0;background:#fff7ef;font:14px sans-serif"><div id=g style="display:grid;grid-template-columns:repeat(8,120px);gap:0"></div><script>'+require('fs').readFileSync('/home/user/memoclass/pompes/persos.js','utf8')+';for(const h of ["","joie","effort"])for(const q of PERSOS){const d=document.createElement("div");d.style.cssText="width:120px;height:170px;text-align:center";d.innerHTML=persoSVG(q.id,h)+(h?"":"<div>"+q.nom+"</div>");document.getElementById("g").appendChild(d)}</script>');
+await p.screenshot({path:'persos.png'});await b.close()})()
