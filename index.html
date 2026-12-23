@@ -188,7 +188,7 @@ html.faible body.recmode *{-webkit-backdrop-filter:none!important;backdrop-filte
 /* appareil modeste (08/11) : le flou derrière le verre est recalculé à chaque mouvement de souris (mesuré : 26 images sur 40 au-delà de 50 ms, 0 sans le flou).
    Verre teinté sans flou : même couleur, plus de calcul. */
 html.faible .glass,html.faible .btn,html.faible .toast.glass,html.faible dialog,html.faible .mini,html.faible .lib-bar input,html.faible header::before,html.faible .recbadge{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.faible .glass{background:linear-gradient(160deg,rgba(255,255,255,var(--lg-t1,.012)),rgba(255,255,255,var(--lg-t2,.004)) 60%),linear-gradient(160deg,rgba(28,26,26,.78),rgba(18,17,18,.72) 60%)}   /* la teinte réglée dans « Verre liquide » reste active */html.faible .btn{background:rgba(44,42,44,.88)}html.faible dialog,html.faible .toast.glass{background:rgba(20,20,23,.96)}
+html.faible .glass{background:linear-gradient(160deg,rgba(255,255,255,var(--lg-t1,.012)),rgba(255,255,255,var(--lg-t2,.004)) 60%),linear-gradient(160deg,rgba(28,26,26,.78),rgba(18,17,18,.72) 60%)}   /* la teinte réglée dans « Verre liquide » reste active */html.faible .btn{background:rgba(44,42,44,.88)}html.faible .btn.primary{background:linear-gradient(135deg,#FFFFFF,#F2F2F7)}html.faible dialog,html.faible .toast.glass{background:rgba(20,20,23,.96)}
 html.faible dialog::backdrop{background:rgba(0,0,0,.65);-webkit-backdrop-filter:none;backdrop-filter:none}   /* le chrono change 10 fois par seconde : sur son propre calque, il ne fait plus repeindre le reste */
 body.is-rec .studio .recbadge{display:flex}
 @media (max-width:480px){.studio .recbadge{font-size:0;gap:0;padding:7px;top:12px;right:12px}}
@@ -210,6 +210,7 @@ body.is-rec .studio .recbadge{display:flex}
 .lib-top h2{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.15;flex:1;min-width:0;overflow-wrap:anywhere}
 .lib-back{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--edge);font-size:26px;line-height:1;color:var(--text);cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
 .lib-back:focus-visible,.m-tile:focus-visible,.c-line:focus-visible,.cm-it:focus-visible{outline:2px solid #FF453A;outline-offset:2px}
+.fc{display:flex;align-items:center;gap:14px;margin:6px 0 4px;padding:14px 16px}.fc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.fc-t small{color:var(--soft);font-size:13px;line-height:1.35}.fc-b{display:flex;gap:8px;flex:none}@media(max-width:520px){.fc{flex-direction:column;align-items:stretch}.fc-b .btn{flex:1}}
 .lib-lbl{margin:18px 4px 8px;font-size:13px;font-weight:800;color:var(--soft)}
 .m-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .m-tile,.c-line{font:inherit;color:var(--text);text-align:left;background:rgba(255,255,255,.065);border:1px solid var(--edge);border-radius:18px;cursor:pointer;transition:transform .16s var(--ease-out),background .2s}
@@ -1432,6 +1433,7 @@ function renderList(){
       });
       return;
     }
+    ficheCard(all,list);
     list.appendChild(el('p','lib-lbl','Reprendre'));
     var last=all[0],r=row(last,(subjOf(last)||'À ranger')+(last.chap?' · '+last.chap:'')+' · '+whenTxt(last.date));r.classList.add('c-resume');r.insertBefore(dot(subjOf(last)),r.firstChild);list.appendChild(r);
     var mats={},order=[],imp=0,loose=0;
@@ -1464,6 +1466,36 @@ function libMat(s,all,list){
   });
 }
 var FICHE="Tu es mon prof particulier. Voici la transcription de mon cours (elle peut contenir des erreurs de reconnaissance vocale : corrige-les quand c'est évident, signale-les quand tu n'es pas sûr).\n\nFais-moi une fiche d'une page : les notions clés, les définitions et formules à savoir, les pièges classiques en contrôle, et un mini-exemple corrigé. Ensuite, propose-moi un quiz de 5 questions, une à la fois.\n\nTranscription :\n";
+/* Fiches avec Claude (23/12) : les cours pas encore envoyés partent d'un geste vers claude.ai (texte prérempli si l'adresse
+   reste courte, sinon copié : il suffit de coller). Claude n'a pas d'accès direct aux cours : aucun serveur, tout reste ici. */
+var FICHES="Tu es mon prof particulier. Voici les transcriptions de mes cours (elles peuvent contenir des erreurs de reconnaissance vocale : corrige-les quand c'est évident, signale-les quand tu n'es pas sûr).\n\nPour chaque cours, fais-moi une fiche d'une page : les notions clés, les définitions et formules à savoir, les pièges classiques en contrôle, et un mini-exemple corrigé. À la fin, propose-moi un quiz de 5 questions sur l'ensemble, une à la fois.\n";
+function ficheTodo(all){return all.filter(function(c){return c.transcript&&!c.fiche;});}
+function claudeOpen(text){
+  var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);
+  if(!ok&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).catch(function(){});
+  var q=encodeURIComponent(text),pre=q.length<=15000;
+  window.open('https://claude.ai/new'+(pre?'?q='+q:''),'_blank','noopener');
+  toast(pre?'Claude s’ouvre avec tes cours : appuie sur Entrée':'Cours copiés ✓ Dans Claude : Ctrl+V puis Entrée');
+  return pre;
+}
+function claudeFiches(cs){
+  var t=FICHES,n=0;
+  cs.forEach(function(c,i){if(t.length>300000)return;n++;t+='\n--- Cours '+(i+1)+' : '+c.title+(subjOf(c)?' ('+subjOf(c)+(c.chap?', '+c.chap:'')+')':'')+' · '+whenTxt(c.date)+' ---\n'+c.transcript+'\n';});
+  claudeOpen(t);
+  var sent=cs.slice(0,n),now=Date.now();
+  tx('readwrite',function(st){sent.forEach(function(c){c.fiche=now;st.put(c);});}).then(renderList);
+}
+function ficheCard(all,list){
+  var td=ficheTodo(all);if(!td.length)return;
+  var b=el('div','card glass fc');
+  var t=el('div','fc-t');t.appendChild(el('b',null,'✦ Fiches avec Claude'));
+  t.appendChild(el('small',null,td.length+' cours pas encore envoyé'+(td.length>1?'s':'')+' : Claude en fait tes fiches et un quiz.'));b.appendChild(t);
+  var go=el('button','btn primary press','Faire mes fiches');go.type='button';go.onclick=function(){claudeFiches(td);};
+  var no=el('button','btn press','Déjà fait');no.type='button';no.onclick=function(){var now=Date.now();tx('readwrite',function(st){td.forEach(function(c){c.fiche=now;st.put(c);});}).then(renderList);};
+  var bt=el('div','fc-b');bt.appendChild(no);bt.appendChild(go);b.appendChild(bt);
+  list.appendChild(b);
+}
 function libCourse(c,all,list){
   libHead(starTxt(c)+c.title,true);
   var box=el('article','c-view'),s=subjOf(c);
@@ -1476,7 +1508,7 @@ function libCourse(c,all,list){
   var act=el('div','c-acts');
   if(c.transcript){
     var cp=el('button','btn primary','Copier le texte');cp.type='button';cp.onclick=function(){copy(c.transcript,'Texte copié ✓ Colle-le dans Claude');};act.appendChild(cp);
-    var fi=el('button','btn','Faire ma fiche');fi.type='button';fi.onclick=function(){copy(FICHE+c.transcript,'Prompt copié ✓ Colle-le dans ChatGPT ou Claude');};act.appendChild(fi);
+    var fi=el('button','btn','Faire ma fiche');fi.type='button';fi.onclick=function(){claudeOpen(FICHE+c.transcript);if(!c.fiche){c.fiche=Date.now();tx('readwrite',function(st){st.put(c);});}};act.appendChild(fi);
   }else if(!hqJobs[c.id]&&!c.livePending){var tr=el('button','btn primary','Transcrire');tr.type='button';tr.onclick=function(){hqRun(c);renderList();};act.appendChild(tr);act.appendChild(el('span'));}
   var mo=el('button','btn c-more','⋯');mo.type='button';mo.setAttribute('aria-label','Plus d’actions');mo.onclick=function(){openMenu(c);};act.appendChild(mo);
   box.appendChild(act);
@@ -2128,7 +2160,7 @@ function syStore(){
   c.docs=(m.docs||[]).map(function(f,i){return {name:f.name,blob:new Blob([blobs[i+1]],{type:f.type||''})};});
   tx('readwrite',function(st){return st.put(c);}).then(function(){
     SY.got++;renderList();
-    if(SY.got>=SY.todo){SY.busy=false;toast(SY.todo+' cours reçu'+(SY.todo>1?'s':'')+' ✓');syPaint();}else syProg();
+    if(SY.got>=SY.todo){SY.busy=false;toast(SY.todo+' cours reçu'+(SY.todo>1?'s':'')+' ✓ Mes cours › Faire mes fiches avec Claude');syPaint();}else syProg();
   });
 }
 /* fenêtre */
